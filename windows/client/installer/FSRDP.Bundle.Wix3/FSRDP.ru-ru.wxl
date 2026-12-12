@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="ru-RU" Language="1049" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="Caption">FSRDP — установка и обслуживание</String>
+  <String Id="Title">FSRDP</String>
+  <String Id="ReleaseLabel">[ReleaseLabel]</String>
+  <String Id="InstallHeader">Установка и обновление</String>
+  <String Id="InstallMessage">Установка для текущего пользователя Windows. При обновлении сохраняются профили и ключи. Если FSRDP открыт, установщик предложит закрыть его.</String>
+  <String Id="InstallVersion">Версия [WixBundleVersion]</String>
+  <String Id="ConfirmCancelMessage">Прервать операцию?</String>
+  <String Id="ExecuteUpgradeRelatedBundleMessage">Предыдущая версия</String>
+  <String Id="HelpHeader">Справка установщика</String>
+  <String Id="HelpText">/install — установить или обновить FSRDP.&#xA;/repair | /uninstall — восстановить или удалить FSRDP.&#xA;/passive | /quiet — минимальный интерфейс или запуск без окон.&#xA;/norestart — отложить перезагрузку.&#xA;/log файл.txt — сохранить журнал операции.</String>
+  <String Id="HelpCloseButton">&amp;Закрыть</String>
+  <String Id="InstallLicenseLinkText">Условия использования [WixBundleName].</String>
+  <String Id="InstallAcceptCheckbox">Я &amp;принимаю условия использования</String>
+  <String Id="InstallOptionsButton">&amp;Параметры</String>
+  <String Id="InstallInstallButton">&amp;Установить / обновить</String>
+  <String Id="InstallCloseButton">&amp;Отмена</String>
+  <String Id="OptionsHeader">Параметры установки</String>
+  <String Id="OptionsLocationLabel">Папка установки:</String>
+  <String Id="OptionsBrowseButton">&amp;Обзор</String>
+  <String Id="OptionsOkButton">&amp;ОК</String>
+  <String Id="OptionsCancelButton">&amp;Отмена</String>
+  <String Id="ProgressHeader">Обслуживание FSRDP</String>
+  <String Id="ProgressLabel">Выполняется:</String>
+  <String Id="OverallProgressPackageText">Подготовка…</String>
+  <String Id="ProgressCancelButton">&amp;Отмена</String>
+  <String Id="ModifyHeader">Обслуживание FSRDP</String>
+  <String Id="ModifyMessage">Можно восстановить файлы программы или удалить FSRDP. Если клиент открыт, появится запрос на закрытие. По умолчанию профили и ключи сохраняются.</String>
+  <String Id="DeleteUserDataCheckbox">Удалить профили, ключи и настройки</String>
+  <String Id="ModifyRepairButton">&amp;Восстановить</String>
+  <String Id="ModifyUninstallButton">&amp;Удалить</String>
+  <String Id="ModifyCloseButton">&amp;Отмена</String>
+  <String Id="SuccessRepairHeader">Восстановление успешно завершено</String>
+  <String Id="SuccessUninstallHeader">FSRDP успешно удалён</String>
+  <String Id="SuccessInstallHeader">FSRDP готов к запуску</String>
+  <String Id="SuccessHeader">Готово</String>
+  <String Id="SuccessLaunchButton">&amp;Запустить</String>
+  <String Id="SuccessRestartText">Перед использованием программы необходимо перезагрузить компьютер.</String>
+  <String Id="SuccessRestartButton">&amp;Перезагрузить</String>
+  <String Id="SuccessCloseButton">&amp;Закрыть</String>
+  <String Id="FailureHeader">Ошибка установки</String>
+  <String Id="FailureInstallHeader">Не удалось установить FSRDP</String>
+  <String Id="FailureUninstallHeader">Не удалось удалить FSRDP</String>
+  <String Id="FailureRepairHeader">Не удалось восстановить FSRDP</String>
+  <String Id="FailureHyperlinkLogText">Операция завершилась с ошибкой. Подробности доступны в &lt;a href=&quot;#&quot;&gt;журнале установки&lt;/a&gt;.</String>
+  <String Id="FailureRestartText">Для завершения отмены изменений необходимо перезагрузить компьютер.</String>
+  <String Id="FailureRestartButton">&amp;Перезагрузить</String>
+  <String Id="FailureCloseButton">&amp;Закрыть</String>
+  <String Id="FilesInUseHeader">Закрытие приложений</String>
+  <String Id="FilesInUseLabel">Сохраните изменения в открытых приложениях перед продолжением.</String>
+  <String Id="FilesInUseCloseRadioButton">&amp;Разрешить закрытие</String>
+  <String Id="FilesInUseDontCloseRadioButton">&amp;Оставить открытыми</String>
+  <String Id="FilesInUseOkButton">&amp;Продолжить</String>
+  <String Id="FilesInUseCancelButton">&amp;Отмена</String>
+  <String Id="ErrorFailNoActionReboot">Для продолжения требуется перезагрузка Windows.</String>
+</WixLocalization>

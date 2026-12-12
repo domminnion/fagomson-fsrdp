@@ -1,0 +1,554 @@
+<Window x:Class="Fagomson.RdpOverSsh.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FSRDP — удалённый рабочий стол"
+        Height="800" Width="1120" MinHeight="700" MinWidth="940"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource WindowBackground}"
+        UseLayoutRounding="True" PreviewMouseDown="Window_PreviewMouseDown">
+  <ScrollViewer x:Name="ScaleScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+  <Grid x:Name="ScaleRoot" MinWidth="920" MinHeight="665">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="82"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <Border>
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+          <GradientStop Color="#10273A" Offset="0"/>
+          <GradientStop Color="#17435F" Offset="0.62"/>
+          <GradientStop Color="#123248" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.Background>
+      <Grid Margin="25,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid VerticalAlignment="Center" Margin="0,0,12,0">
+          <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="320">
+            <TextBlock Text="Fagomson Secure RDP Client" Foreground="White" FontFamily="Trebuchet MS" FontSize="23" FontWeight="Bold"/>
+          </Viewbox>
+          <TextBlock Grid.Row="1" Text="Управление удалёнными подключениями" Foreground="#C7E2F2" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+        </Grid>
+        <Button Grid.Column="1" Content="?  Документация" Click="HelpButton_Click"
+                Style="{StaticResource SoftButton}" MinWidth="155" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <Button x:Name="ScaleButton" Grid.Column="2" Content="Масштаб 100%" Click="ScaleButton_Click"
+                Style="{StaticResource SoftButton}" MinWidth="125" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <Button x:Name="SessionsButton" Grid.Column="3" Content="▤  Сессии 0" Click="SessionsButton_Click" Style="{StaticResource SoftButton}"
+                MinWidth="112" Height="36" Margin="8,0,0,0" ToolTip="Открыть менеджер активных подключений"/>
+        <Button Grid.Column="4" Content="⚙  Настройки" Click="SettingsButton_Click" Style="{StaticResource SoftButton}"
+                IsEnabled="{Binding IsProfileInteractionEnabled, RelativeSource={RelativeSource AncestorType=Window}}"
+                MinWidth="124" Height="36" Margin="8,0,0,0" ToolTip="Настройки режима подключений"/>
+        <Border Grid.Column="5" Background="#16604C" BorderBrush="#3B876D" BorderThickness="1"
+                CornerRadius="18" Padding="16,8" VerticalAlignment="Center">
+          <TextBlock x:Name="HeaderStatus" Text="●  Готов к подключению" Foreground="White" FontWeight="SemiBold" MaxWidth="230" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" Margin="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="260"/>
+        <ColumnDefinition Width="14"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Background="White" CornerRadius="15" BorderBrush="#D4E4DC" BorderThickness="1"
+              IsEnabled="{Binding IsProfileInteractionEnabled, RelativeSource={RelativeSource AncestorType=Window}}">
+        <DockPanel Margin="13">
+          <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="ПРОФИЛИ" Foreground="#587064" FontWeight="Bold" FontSize="13" Margin="6,4,4,9"/>
+            <Button Content="＋  Создать вручную" Click="NewProfile_Click" Style="{StaticResource SoftButton}" HorizontalContentAlignment="Left"/>
+          </StackPanel>
+
+          <StackPanel DockPanel.Dock="Bottom">
+            <Button Content="Загрузить профиль…" Click="LoadProfileFile_Click" Style="{StaticResource SoftButton}"/>
+            <Button Content="Загрузить папку…" Click="LoadProfileFolder_Click" Style="{StaticResource SoftButton}"/>
+            <Button x:Name="ExportProfileButton" Content="Экспортировать…" Click="ExportProfile_Click" Style="{StaticResource NeutralButton}"/>
+            <Grid x:Name="ProfileFooterSavePanel">
+              <Button x:Name="SaveProfileButton" Content="Сохранить профиль" Click="SaveProfile_Click"
+                      Style="{StaticResource PrimaryButton}"/>
+            </Grid>
+          </StackPanel>
+
+          <Grid Margin="2,10">
+            <TextBlock Text="Профилей пока нет" Foreground="#83938B" TextAlignment="Center"
+                       VerticalAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers><DataTrigger Binding="{Binding HasItems, ElementName=ProfilesList}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+            <ListBox x:Name="ProfilesList" Background="Transparent" BorderThickness="0"
+                     SelectionChanged="ProfilesList_SelectionChanged" KeyDown="ProfilesList_KeyDown"
+                     PreviewMouseRightButtonDown="ProfilesList_RightClick" MouseDoubleClick="ProfilesList_MouseDoubleClick">
+              <ListBox.ContextMenu>
+                <ContextMenu x:Name="ProfilesContextMenu" Opened="ProfilesContextMenu_Opened">
+                  <MenuItem x:Name="RenameProfileMenuItem" Header="Переименовать" Click="RenameProfileMenu_Click"/>
+                  <MenuItem x:Name="SaveProfileNameMenuItem" Header="Сохранить имя" Click="SaveProfileNameMenu_Click" Visibility="Collapsed"/>
+                  <MenuItem x:Name="CancelProfileNameMenuItem" Header="Отменить переименование" Click="CancelProfileNameMenu_Click" Visibility="Collapsed"/>
+                  <MenuItem Header="Дублировать" Click="DuplicateProfileMenu_Click"/>
+                  <MenuItem Header="Создать ярлык на рабочем столе" Click="CreateProfileShortcut_Click"/>
+                  <Separator/>
+                  <MenuItem Header="Удалить" Click="DeleteProfile_Click"/>
+                </ContextMenu>
+              </ListBox.ContextMenu>
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                  <Setter Property="Padding" Value="8,7"/>
+                  <Setter Property="Margin" Value="0,2"/>
+                  <Setter Property="Background" Value="Transparent"/>
+                  <Setter Property="BorderBrush" Value="Transparent"/>
+                  <Setter Property="BorderThickness" Value="1"/>
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemChrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                          <ContentPresenter HorizontalAlignment="Stretch"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#F1F7FA"/></Trigger>
+                          <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#E2F1FA"/><Setter TargetName="ItemChrome" Property="BorderBrush" Value="#76B2D4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock x:Name="ProfileNameText" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                               Padding="3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Grid x:Name="ProfileNameEditPanel" Visibility="Collapsed">
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <TextBox x:Name="ProfileNameEditor" Margin="0" Padding="9,0" MinHeight="36" Height="36"
+                               VerticalContentAlignment="Center" TextOptions.TextFormattingMode="Ideal" Cursor="IBeam"
+                               PreviewMouseLeftButtonDown="ProfileNameEditor_PreviewMouseLeftButtonDown"
+                               KeyDown="ProfileNameItem_KeyDown"/>
+                      <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0">
+                        <Button x:Name="SaveNameButton" Content="✓" ToolTip="Сохранить имя"
+                                Style="{StaticResource RenameAcceptButton}" Click="SaveProfileNameButton_Click"/>
+                        <Button x:Name="CancelNameButton" Content="×" ToolTip="Отменить"
+                                Style="{StaticResource RenameCancelButton}" Click="CancelProfileNameButton_Click"/>
+                      </StackPanel>
+                    </Grid>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="2,4,0,0">
+                      <Border x:Name="SelectedBadge" Background="#D8EAF8" CornerRadius="7" Padding="6,2" Margin="0,0,4,0" Visibility="Collapsed">
+                        <TextBlock Text="ВЫБРАН" Loaded="LocalizedBadge_Loaded" Foreground="#23618A" FontSize="9" FontWeight="Bold"/>
+                      </Border>
+                      <Border x:Name="ConnectedBadge" Background="#20A66A" CornerRadius="7" Padding="6,2" Visibility="Collapsed">
+                        <TextBlock Text="ПОДКЛЮЧЁН" Loaded="LocalizedBadge_Loaded" Foreground="White" FontSize="9" FontWeight="Bold"/>
+                      </Border>
+                      <Border x:Name="SshOnlyBadge" Background="#E3EEF3" CornerRadius="7" Padding="6,2" Margin="4,0,0,0" Visibility="Collapsed">
+                        <TextBlock Text="ТОЛЬКО SSH" Loaded="LocalizedBadge_Loaded" Foreground="#476879" FontSize="9" FontWeight="Bold"/>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="SelectedBadge" Property="Visibility" Value="Visible"/></DataTrigger>
+                    <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="ConnectedBadge" Property="Visibility" Value="Visible"/></DataTrigger>
+                    <DataTrigger Binding="{Binding RdpEnabled}" Value="False"><Setter TargetName="SshOnlyBadge" Property="Visibility" Value="Visible"/></DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Column="2">
+        <Border x:Name="EmptyState" Panel.ZIndex="2" Background="White" CornerRadius="15" BorderBrush="#D4E4DC" BorderThickness="1" Visibility="Collapsed">
+          <StackPanel Width="520" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button Width="66" Height="66" HorizontalAlignment="Center" Padding="0" BorderThickness="0"
+                    Background="Transparent" Cursor="Hand" Click="LoadProfileFile_Click"
+                    ToolTip="Нажмите, чтобы загрузить профиль" AutomationProperties.Name="Загрузить профиль"
+                    AutomationProperties.AutomationId="EmptyStateLoadProfileButton">
+              <Button.Template>
+                <ControlTemplate TargetType="{x:Type Button}">
+                  <Border x:Name="ProfileLoadCircle" Background="#E5F2F9" BorderBrush="#B8D6E7" BorderThickness="1"
+                          CornerRadius="33">
+                    <TextBlock Text="＋" FontSize="34" Foreground="#247BB2" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" Margin="0,-4,0,0"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="ProfileLoadCircle" Property="Background" Value="#D4EAF6"/>
+                      <Setter TargetName="ProfileLoadCircle" Property="BorderBrush" Value="#63A7CD"/>
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                      <Setter TargetName="ProfileLoadCircle" Property="Background" Value="#C7E2F1"/>
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                      <Setter TargetName="ProfileLoadCircle" Property="BorderBrush" Value="#247BB2"/>
+                      <Setter TargetName="ProfileLoadCircle" Property="BorderThickness" Value="2"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
+            <TextBlock Text="Профилей пока нет" FontSize="24" FontWeight="SemiBold" Foreground="#24382F" HorizontalAlignment="Center" Margin="0,17,0,7"/>
+            <TextBlock Text="Загрузите готовый профиль FSRDP или Bitvise либо создайте подключение вручную. Пустой профиль автоматически сохраняться не будет."
+                       FontSize="14" Foreground="#66786F" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+              <Button Content="Загрузить профиль…" Click="LoadProfileFile_Click" Style="{StaticResource PrimaryButton}" MinWidth="165"/>
+              <Button Content="Создать вручную" Click="NewProfile_Click" Style="{StaticResource SoftButton}" MinWidth="155"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Grid x:Name="ProfileWorkspace" ClipToBounds="True">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="275"/>
+            <RowDefinition Height="6"/>
+            <RowDefinition Height="155" MinHeight="95"/>
+          </Grid.RowDefinitions>
+
+          <Border Background="White" CornerRadius="15" BorderBrush="#D4E4DC" BorderThickness="1" Padding="15" Margin="0,0,0,11">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="ВЫБРАННЫЙ ПРОФИЛЬ" Foreground="#71857A" FontSize="11" FontWeight="Bold" Margin="8,0,0,1"/>
+                <ContentControl x:Name="ProfileNameEditorHost">
+                  <Border IsEnabled="{Binding IsProfileInteractionEnabled, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <TextBox x:Name="ProfileNameBox" FontSize="20" FontWeight="SemiBold" BorderThickness="0" Background="Transparent" Margin="0" Padding="8,3" MinHeight="32"/>
+                  </Border>
+                </ContentControl>
+                <TextBlock x:Name="StatusText" Text="Не подключено" Foreground="#63766C" Margin="8,1,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <StackPanel x:Name="ConnectionActionPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel x:Name="TerminalActionGroup" Width="88" Margin="5,0" VerticalAlignment="Center"
+                            ToolTip="Открыть SSH-терминал выбранного подключения"
+                            ToolTipService.IsEnabled="True" ToolTipService.ShowOnDisabled="True"
+                            ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="10000">
+                  <TextBlock Text="Терминал" HorizontalAlignment="Center" Margin="0,0,0,5" Foreground="#3F5F73" FontFamily="Trebuchet MS" FontSize="12" FontWeight="SemiBold"/>
+                  <Button x:Name="TerminalButton" Content="Терминал" Click="TerminalButton_Click" Style="{StaticResource TerminalActionButton}"
+                          HorizontalAlignment="Center" ToolTip="Открыть SSH-терминал выбранного подключения"
+                          ToolTipService.IsEnabled="True" ToolTipService.ShowOnDisabled="True"
+                          ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="10000"/>
+                </StackPanel>
+                <StackPanel x:Name="SftpActionGroup" Width="88" Margin="5,0" VerticalAlignment="Center"
+                            ToolTip="Открыть файловый менеджер выбранного подключения"
+                            ToolTipService.IsEnabled="True" ToolTipService.ShowOnDisabled="True"
+                            ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="10000">
+                  <TextBlock Text="SFTP" HorizontalAlignment="Center" Margin="0,0,0,5" Foreground="#3F5F73" FontFamily="Trebuchet MS" FontSize="12" FontWeight="SemiBold"/>
+                  <Button x:Name="SftpButton" Content="Файлы SFTP" Click="SftpButton_Click" Style="{StaticResource ActionIconButton}"
+                          Background="#FFE29A" BorderBrush="#C68A18" HorizontalAlignment="Center"
+                          ToolTip="Открыть файловый менеджер выбранного подключения"
+                          ToolTipService.IsEnabled="True" ToolTipService.ShowOnDisabled="True"
+                          ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="10000">
+                    <Button.Tag>
+                      <Image Width="49" Height="49" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.Source><BitmapImage UriSource="pack://application:,,,/FSRDP;component/Assets/FSRDP_SFTP_Action.png" DecodePixelWidth="128"/></Image.Source>
+                      </Image>
+                    </Button.Tag>
+                  </Button>
+                </StackPanel>
+                <StackPanel x:Name="RdpActionGroup" Width="88" Margin="5,0" VerticalAlignment="Center"
+                            IsEnabled="{Binding IsProfileInteractionEnabled, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <TextBlock x:Name="RemoteActionLabel" Text="RDP" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,0,0,5" Foreground="#3F5F73" FontFamily="Trebuchet MS" FontSize="12" FontWeight="SemiBold"/>
+                  <Button x:Name="ConnectButton" Content="Подключить RDP" Click="ConnectButton_Click" Style="{StaticResource ActionIconButton}"
+                          Background="#E1EDF5" BorderBrush="#6595B4" HorizontalAlignment="Center" ToolTip="Подключить или открыть удалённый рабочий стол"
+                          ToolTipService.IsEnabled="True" ToolTipService.ShowOnDisabled="True">
+                    <Button.Tag>
+                      <Image Width="49" Height="49" Stretch="Uniform" Opacity="0.84" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.Style>
+                          <Style TargetType="{x:Type Image}">
+                            <Setter Property="Source">
+                              <Setter.Value><BitmapImage UriSource="pack://application:,,,/FSRDP;component/Assets/FSRDP_RDP_Action.png" DecodePixelWidth="128"/></Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding SelectedIndex, ElementName=ConnectionModeBox}" Value="1">
+                                <Setter Property="Source">
+                                  <Setter.Value><BitmapImage UriSource="pack://application:,,,/FSRDP;component/Assets/FSRDP_RDP_Action_Direct.png" DecodePixelWidth="128"/></Setter.Value>
+                                </Setter>
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </Image.Style>
+                      </Image>
+                    </Button.Tag>
+                  </Button>
+                </StackPanel>
+                <StackPanel x:Name="DisconnectActionGroup" Width="88" Margin="5,0" VerticalAlignment="Center"
+                            IsEnabled="{Binding IsProfileInteractionEnabled, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <TextBlock Text="Отключить" HorizontalAlignment="Center" Margin="0,0,0,5" Foreground="#3F5F73" FontFamily="Trebuchet MS" FontSize="12" FontWeight="SemiBold"/>
+                  <Button x:Name="HeaderDisconnectButton" Content="Отключить" Click="DisconnectButton_Click" Style="{StaticResource ActionIconButton}"
+                          Background="#F8D5D5" BorderBrush="#C95353" IsEnabled="False" HorizontalAlignment="Center" ToolTip="Завершить активное подключение">
+                    <Button.Tag>
+                      <Grid Width="37" Height="37" RenderTransformOrigin="0.5,0.5">
+                        <Path Data="M 11,9 C 6,12 5,19 8,24 C 11,29 19,30 25,26 C 31,22 31,13 25,9" Stroke="#C44545" StrokeThickness="3" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        <Path Data="M 18,3 L 18,18" Stroke="#C44545" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                      </Grid>
+                    </Button.Tag>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel x:Name="DraftActionPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed"
+                          IsEnabled="{Binding IsProfileInteractionEnabled, RelativeSource={RelativeSource AncestorType=Window}}">
+                <Button x:Name="DraftSaveButton" Content="Сохранить" Click="SaveProfile_Click"
+                        Style="{StaticResource PrimaryButton}" MinWidth="125"/>
+                <Button x:Name="CancelDraftButton" Content="Отмена" Click="CancelNewProfile_Click"
+                        Style="{StaticResource NeutralButton}" MinWidth="110"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <ContentControl x:Name="ProfileSettingsEditorHost" Grid.Row="1">
+          <Border Background="White" CornerRadius="15" BorderBrush="#D4E4DC" BorderThickness="1" Padding="10" ClipToBounds="True"
+                  IsEnabled="{Binding IsProfileInteractionEnabled, RelativeSource={RelativeSource AncestorType=Window}}">
+            <TabControl x:Name="ProfileTabs" ClipToBounds="True">
+              <TabItem x:Name="SshConnectionTab" Header="Подключение">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <Grid x:Name="SshConnectionPanel" Margin="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/><ColumnDefinition Width="120"/><ColumnDefinition Width="125"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border Grid.ColumnSpan="4" Background="#EAF4FA" BorderBrush="#C2DDEA" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                      <StackPanel><TextBlock x:Name="SshConnectionTitle" Text="Встроенный SSH-клиент" Foreground="#216B94" FontWeight="Bold" FontSize="15"/><TextBlock x:Name="SshConnectionSubtitle" Text="Всё готово для подключения." Foreground="#4C7084" Margin="0,3,0,0"/></StackPanel>
+                    </Border>
+                    <TextBlock Grid.Row="1" Text="SSH-сервер" VerticalAlignment="Center"/>
+                    <DockPanel Grid.Row="1" Grid.Column="1" LastChildFill="True">
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                        <ComboBox x:Name="DiagnosticModeBox" Width="76" Height="34" Margin="0,4,3,4" VerticalContentAlignment="Center">
+                          <ComboBoxItem Content="SSH"/>
+                          <ComboBoxItem x:Name="DiagnosticPingOption" Content="Пинг"/>
+                        </ComboBox>
+                        <Button x:Name="PingServerButton" Click="PingServer_Click" Style="{StaticResource NeutralButton}"
+                                MinWidth="32" Width="32" MinHeight="32" Height="34" Padding="7" Margin="0,4,4,4">
+                          <Path x:Name="DiagnosticCheckArrow" Data="M 1,1 L 8,6 L 1,11 Z" Fill="#285C7B" Width="8" Height="11" Stretch="Uniform"/>
+                        </Button>
+                      </StackPanel>
+                      <TextBox x:Name="SshHostBox" TextChanged="SshHostBox_TextChanged"
+                               ToolTip="Один адрес либо несколько адресов одного сервера через точку с запятой. Для всех адресов используется общий SSH-порт и один ключ сервера."/>
+                    </DockPanel>
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="SSH-порт" VerticalAlignment="Center" Margin="14,0,0,0"/><TextBox x:Name="SshPortBox" Grid.Row="1" Grid.Column="3"/>
+                    <TextBlock Grid.Row="2" Text="Пользователь" VerticalAlignment="Center"/><TextBox x:Name="UsernameBox" Grid.Row="2" Grid.Column="1"/>
+                    <TextBlock Grid.Row="3" Text="Способ входа" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="AuthenticationModeBox" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="4" MinHeight="34"
+                              VerticalContentAlignment="Center" SelectionChanged="AuthenticationModeBox_SelectionChanged">
+                      <ComboBoxItem Tag="PrivateKeyFile" Content="Закрытый ключ (PPK, OpenSSH, PEM)"/>
+                      <ComboBoxItem Tag="Password" Content="Пароль SSH"/>
+                    </ComboBox>
+                    <TextBlock x:Name="AuthenticationChangeHint" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3"
+                               Margin="4,1,4,7" Foreground="#A06C00" FontSize="12" TextWrapping="Wrap"
+                               Visibility="Collapsed"
+                               Text="Способ входа изменён. Сохраните профиль, чтобы использовать его при следующем подключении."/>
+
+                    <Grid x:Name="PrivateKeyAuthenticationPanel" Grid.Row="5" Grid.ColumnSpan="4">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/><ColumnDefinition Width="120"/><ColumnDefinition Width="125"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <TextBlock Text="Закрытый ключ" VerticalAlignment="Center"/><TextBox x:Name="PrivateKeyBox" Grid.Column="1"/>
+                      <Button Grid.Column="2" Grid.ColumnSpan="2" Content="Файл…" Click="BrowseKeyButton_Click" Style="{StaticResource NeutralButton}" ToolTip="Импортировать закрытый ключ из файла"/>
+                      <TextBlock Grid.Row="1" Text="Хранилище ключей" VerticalAlignment="Center"/><StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal"><Button Content="Выбрать…" Click="SelectCatalogKeyButton_Click" Style="{StaticResource NeutralButton}" MinWidth="115"/><Button Content="Создать новый…" Click="CreateCatalogKeyButton_Click" Style="{StaticResource NeutralButton}" MinWidth="135"/></StackPanel>
+                      <TextBlock Grid.Row="2" Text="Пароль ключа" VerticalAlignment="Center"/><PasswordBox x:Name="KeyPassphraseBox" Grid.Row="2" Grid.Column="1"/>
+                      <TextBlock Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Text="Не сохраняется" Foreground="#6B7D73" VerticalAlignment="Center"/>
+                      <Border Grid.Row="3" Grid.ColumnSpan="4" Background="#F5F9F7" CornerRadius="9" Padding="10" Margin="4,10,4,0">
+                        <TextBlock x:Name="KeyHelpText" Text="Поддерживаются ключи Bitvise/PuTTY PPK v2/v3, OpenSSH и PEM — напрямую, без преобразования." Foreground="#536D60" TextWrapping="Wrap"/>
+                      </Border>
+                    </Grid>
+
+                    <Grid x:Name="PasswordAuthenticationPanel" Grid.Row="5" Grid.ColumnSpan="4" Visibility="Collapsed">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/><ColumnDefinition Width="245"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <TextBlock Text="Пароль SSH" VerticalAlignment="Center"/><PasswordBox x:Name="SshPasswordBox" Grid.Column="1"/>
+                      <CheckBox x:Name="RememberSshPasswordCheck" Grid.Column="2" Content="Сохранить и переносить" VerticalAlignment="Center"
+                                ToolTip="Пароль будет зашифрован и включён в переносимый профиль FSRDP."/>
+                      <Border Grid.Row="1" Grid.ColumnSpan="3" Background="#FFF7E6" BorderBrush="#F0D59B" BorderThickness="1" CornerRadius="9" Padding="10" Margin="4,10,4,0">
+                        <TextBlock Text="Если пароль сохранён, любой человек с ZIP-профилем и FSRDP сможет использовать это подключение. Храните профиль как закрытый ключ." Foreground="#70531A" TextWrapping="Wrap"/>
+                      </Border>
+                    </Grid>
+
+                    <Border x:Name="SshManagementPanel" Grid.Row="6" Grid.ColumnSpan="4" Margin="4,12,4,0" Padding="12" CornerRadius="9"
+                            Background="#EDF6FB" BorderBrush="#BEDAEA" BorderThickness="1">
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,14,0">
+                          <TextBlock Text="Доступ SSH этого профиля" FontWeight="Bold" Foreground="#216B94"/>
+                          <TextBlock Text="Создание и установка ключа, проверка входа, политика пароля и безопасный откат."
+                                     Foreground="#4C7084" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <Button x:Name="ManageOpenSshButton" Content="Открыть…" Click="ManageSshAccessButton_Click" IsEnabled="False" ToolTipService.ShowOnDisabled="True"
+                                  Style="{StaticResource NeutralButton}" MinWidth="120"
+                                  ToolTip="Управление ключами и способом входа выбранного SSH-профиля"/>
+                          <Button x:Name="UpdateOpenSshButton" ToolTipService.ShowOnDisabled="True" Content="Обновить OpenSSH..." Click="UpdateOpenSsh_Click"
+                                  Style="{StaticResource NeutralButton}" MinWidth="120" IsEnabled="False"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </Grid>
+                </ScrollViewer>
+              </TabItem>
+
+              <TabItem x:Name="RdpSettingsTab" Header="RDP">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <Grid Margin="18">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border x:Name="ConnectionModeSelectorPanel" Grid.Row="0" Margin="0,0,0,12" Padding="14,11" Background="#EAF4FA" BorderBrush="#B9D9EA" BorderThickness="1" CornerRadius="9">
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="260"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0"><TextBlock Text="Тип нового профиля" FontWeight="Bold" Foreground="#216B94"/><TextBlock Text="Выбирается до первого сохранения профиля." Margin="0,3,0,0" Foreground="#4C7084" TextWrapping="Wrap"/></StackPanel>
+                        <ComboBox x:Name="ConnectionModeBox" Grid.Column="1" VerticalAlignment="Center" SelectionChanged="ConnectionModeBox_SelectionChanged">
+                          <ComboBoxItem Content="Через защищённый SSH-туннель"/>
+                          <ComboBoxItem Content="Напрямую к удалённому компьютеру"/>
+                        </ComboBox>
+                      </Grid>
+                    </Border>
+                    <Border x:Name="DirectModeBanner" Grid.Row="0" Margin="0,0,0,12" Padding="14,11" Background="#EAF4FA" BorderBrush="#B9D9EA" BorderThickness="1" CornerRadius="9" Visibility="Collapsed">
+                      <StackPanel>
+                        <TextBlock Text="Подключение напрямую" FontWeight="Bold" FontSize="15" Foreground="#216B94"/>
+                        <TextBlock Text="Без SSH-туннеля. Адрес и учётные данные удалённого компьютера указываются ниже." Margin="0,3,0,0" Foreground="#4C7084" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Row="1">
+                      <CheckBox x:Name="EnableRdpCheck" Content="Использовать удалённый рабочий стол (RDP)" FontWeight="SemiBold"
+                                Checked="EnableRdpCheck_Changed" Unchecked="EnableRdpCheck_Changed"/>
+                      <WrapPanel x:Name="RdpAvailabilityPanel" VerticalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed">
+                        <Border x:Name="RdpAvailabilityBadge" CornerRadius="8" Padding="10,5" BorderThickness="1"
+                                BorderBrush="#C7DBE4" Background="#EFF5F8" VerticalAlignment="Center">
+                          <TextBlock x:Name="RdpAvailabilityText" VerticalAlignment="Center" Foreground="#4C7084" FontSize="12" FontWeight="SemiBold"/>
+                        </Border>
+                        <Button x:Name="RetryRdpButton" Content="Проверить RDP" Click="RetryRdpButton_Click" Style="{StaticResource NeutralButton}"
+                                MinWidth="112" MinHeight="30" Height="30" Padding="10,3" Margin="10,0,0,0" Visibility="Collapsed"
+                                ToolTip="Проверить доступность RDP; для GNOME Remote Login также синхронизировать технические данные входа"/>
+                        <Button x:Name="ManageRdpServerButton" Content="Управление RDP..." Click="ManageRdpServer_Click"
+                                Style="{StaticResource NeutralButton}" MinHeight="30" Padding="10,3" Margin="10,4,0,4"
+                                Visibility="Collapsed" IsEnabled="False"/>
+                        <Button x:Name="RemoveLinuxComponentsButton" Content="Удалить компоненты..." Click="RemoveLinuxComponents_Click"
+                                Style="{StaticResource NeutralButton}" MinHeight="30" Padding="10,3" Margin="10,4,0,4"
+                                Visibility="Collapsed" IsEnabled="False"/>
+                      </WrapPanel>
+                      <Border x:Name="GnomeRemoteLoginNotice" Visibility="Collapsed" Margin="0,12,0,4" Padding="14,12"
+                              Background="#EAF4FA" BorderBrush="#B9D9EA" BorderThickness="1" CornerRadius="9">
+                        <StackPanel>
+                          <TextBlock Text="GNOME Remote Login: вход в два этапа" FontWeight="Bold" Foreground="#216B94" TextWrapping="Wrap"/>
+                          <WrapPanel Margin="0,5,0,0">
+                            <TextBlock Text="Операционная система:" Foreground="#4C7084" Margin="0,0,5,0"/>
+                            <TextBlock x:Name="GnomeRemoteLoginSystemText" Foreground="#4C7084"/>
+                          </WrapPanel>
+                          <TextBlock Text="Для первого приглашения рабочего стола используются служебные данные GNOME, полученные с сервера."
+                                     Margin="0,8,0,0" TextWrapping="Wrap"/>
+                          <TextBlock Text="В появившемся окне входа выберите своего пользователя и введите личный пароль этой системы. Автоматический вход в рабочий стол не выполняется."
+                                     Margin="0,6,0,0" TextWrapping="Wrap"/>
+                          <TextBlock Text="Синхронизация заменяет данные RDP в этом профиле и выключает «Данные SSH для RDP». Ваши данные SSH не меняются."
+                                     Margin="0,6,0,0" Foreground="#4C7084" TextWrapping="Wrap"/>
+                          <TextBlock x:Name="GnomeRemoteLoginSshWarning" Visibility="Collapsed" Foreground="#A66A00" Margin="0,8,0,0"
+                                     Text="Сейчас включены «Данные SSH для RDP». Для GNOME Remote Login нужны служебные данные. Нажмите «Проверить RDP», чтобы синхронизировать их снова."
+                                     TextWrapping="Wrap"/>
+                          <Button Content="Подробнее о входе в GNOME" Click="GnomeRemoteLoginHelp_Click" Style="{StaticResource NeutralButton}"
+                                  HorizontalAlignment="Left" Margin="0,10,0,0" Padding="10,4" MinHeight="30"/>
+                        </StackPanel>
+                      </Border>
+                      <Border x:Name="XrdpSessionNotice" Visibility="Collapsed" Margin="0,12,0,4" Padding="14,12"
+                              Background="#FFF8E8" BorderBrush="#EBCB89" BorderThickness="1" CornerRadius="9">
+                        <StackPanel>
+                          <TextBlock Text="xrdp: локальный сеанс того же пользователя" FontWeight="Bold" Foreground="#8C6414" TextWrapping="Wrap"/>
+                          <TextBlock Text="Если этот пользователь уже вошёл в локальный графический рабочий стол, вход через xrdp может закончиться ошибкой, чёрным экраном или закрытием окна." Margin="0,8,0,0" TextWrapping="Wrap"/>
+                          <TextBlock Text="Сохраните работу и завершите локальный сеанс через «Выйти», либо подключитесь другим пользователем. Блокировка экрана не завершает сеанс." Margin="0,6,0,0" TextWrapping="Wrap"/>
+                          <TextBlock Text="Обычный вход по SSH сам по себе не мешает. Это подсказка об ограничении xrdp, а не обнаружение занятого сеанса." Margin="0,6,0,0" Foreground="#806633" TextWrapping="Wrap"/>
+                          <Button Content="Подробнее о сеансах xrdp" Click="XrdpSessionHelp_Click" Style="{StaticResource NeutralButton}"
+                                  HorizontalAlignment="Left" Margin="0,10,0,0" Padding="10,4" MinHeight="30"/>
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                    <Grid x:Name="RdpSettingsPanel" Grid.Row="2" Margin="0,8,0,0">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="130"/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <TextBlock x:Name="DestinationHostLabel" Text="Адрес внутри туннеля" VerticalAlignment="Center"/><TextBox x:Name="DestinationHostBox" Grid.Column="1"/>
+                      <TextBlock Grid.Column="2" Text="Порт RDP" VerticalAlignment="Center" Margin="14,0,0,0"/><TextBox x:Name="DestinationPortBox" Grid.Column="3"/>
+                      <TextBlock x:Name="LocalPortLabel" Grid.Row="1" Text="Локальный порт" VerticalAlignment="Center"/><TextBox x:Name="LocalPortBox" Grid.Row="1" Grid.Column="1" ToolTip="0 — подобрать автоматически"/>
+                      <TextBlock x:Name="RdpUsernameLabel" Grid.Row="2" Text="Пользователь RDP" VerticalAlignment="Center"/><TextBox x:Name="RdpUsernameBox" Grid.Row="2" Grid.Column="1" ToolTip="Одиночное имя используется как локальная учётная запись удалённого компьютера. Также поддерживаются DOMAIN\user и user@domain."/>
+                      <TextBlock x:Name="RdpPasswordLabel" Grid.Row="3" Text="Пароль RDP" VerticalAlignment="Center"/><PasswordBox x:Name="RdpPasswordBox" Grid.Row="3" Grid.Column="1"/>
+                      <CheckBox x:Name="RememberRdpPasswordCheck" Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Content="Сохранить и переносить" VerticalAlignment="Center" ToolTip="Автозаполнение на другом компьютере. Пароль хранится в зашифрованном переносимом профиле."/>
+                      <WrapPanel Grid.Row="4" Grid.ColumnSpan="4" Orientation="Horizontal" Margin="0,12"><CheckBox x:Name="FullScreenCheck" Content="Полный экран"/><CheckBox x:Name="ClipboardCheck" Content="Общий буфер обмена" Margin="22,6,6,6"/><CheckBox x:Name="MicrophoneCheck" Content="Передавать микрофон" Margin="22,6,6,6" Click="MicrophoneCheck_Click" ToolTip="Передавать микрофон этого компьютера в RDP-сеанс. Применяется при новом подключении; ограничения сервера сохраняются."/><CheckBox x:Name="UseSshCredentialsForRdpCheck" Content="Данные SSH для RDP" Margin="22,6,6,6" ToolTip="Использовать имя пользователя и пароль SSH также для входа RDP."/></WrapPanel>
+                    </Grid>
+                  </Grid>
+                </ScrollViewer>
+              </TabItem>
+
+              <TabItem x:Name="WinboxTab" Header="Winbox over SSH" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Margin="18">
+                    <TextBlock x:Name="RouterOsDescriptionText" Text="MikroTik RouterOS" FontSize="16" FontWeight="Bold" Foreground="#216B94" TextWrapping="Wrap"/>
+                    <Border Padding="14" Margin="0,12,0,12" Background="#EAF4FA" BorderBrush="#B9D9EA" BorderThickness="1" CornerRadius="9">
+                      <StackPanel>
+                        <TextBlock x:Name="WinboxStatusText" Text="Winbox ожидает проверки." FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="WinboxCheckDetailsText" Margin="0,5,0,0" Foreground="#4C7084" FontSize="11" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        <TextBlock x:Name="WinboxCheckHelpText" Margin="0,8,0,0" Foreground="#4C7084" TextWrapping="Wrap"
+                                   Text="Проверяется доступ к TCP-порту Winbox через SSH, без входа в Winbox. Настройки роутера не меняются."/>
+                      </StackPanel>
+                    </Border>
+                    <WrapPanel>
+                      <Button x:Name="OpenWinboxButton" Content="Открыть Winbox" Click="OpenWinboxButton_Click"
+                              Style="{StaticResource NeutralButton}" MinWidth="180" Margin="0,0,10,8" IsEnabled="False"/>
+                      <Button x:Name="CheckWinboxButton" Content="Проверить доступность" Click="CheckWinboxButton_Click"
+                              Style="{StaticResource NeutralButton}" MinWidth="180" Margin="0,0,0,8" IsEnabled="False"/>
+                    </WrapPanel>
+                    <Border x:Name="RouterOsForwardingPanel" Visibility="Collapsed" Padding="10" Margin="0,4,0,0" Background="#F5F9FC" BorderBrush="#CBDDE8" BorderThickness="1" CornerRadius="7">
+                      <StackPanel>
+                        <TextBlock x:Name="RouterOsForwardingTitle" Text="Если SSH-перенаправление запрещено" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Grid Margin="0,7,0,7">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                          <TextBox Text="/ip ssh set forwarding-enabled=local" IsReadOnly="True" FontFamily="Consolas"
+                                   FontSize="12" TextWrapping="Wrap" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                          <Button x:Name="CopyRouterOsForwardingButton" Grid.Column="1" Content="Копировать"
+                                  Click="CopyRouterOsForwardingButton_Click" Style="{StaticResource NeutralButton}" MinWidth="105"/>
+                        </Grid>
+                        <TextBlock x:Name="RouterOsForwardingHelp" FontSize="12" Foreground="#4C7084" TextWrapping="Wrap"
+                                   Text="Выполните вручную в терминале роутера, затем нажмите «Проверить доступность». Это общая настройка SSH. Если используется remote, укажите both вместо local."/>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </TabItem>
+
+              <TabItem x:Name="ReserveIpTab" Header="Резервные IP">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <Grid Margin="18">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="225"/><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock Text="Проверка каждого IP, секунд" VerticalAlignment="Center"/><TextBox x:Name="ProbeTimeoutBox" Grid.Column="1"/>
+                    <TextBlock Grid.Row="1" Text="Установка SSH, секунд" VerticalAlignment="Center"/><TextBox x:Name="SshTimeoutBox" Grid.Row="1" Grid.Column="1" ToolTip="Для входа по паролю и для Windows 7 используется минимум 8 секунд ожидания SSH. Проверка доступности IP имеет отдельный тайм-аут."/>
+                    <Border Grid.Row="2" Grid.ColumnSpan="3" Background="#F5F9F7" CornerRadius="9" Padding="14" Margin="4,14,4,0">
+                      <StackPanel>
+                        <TextBlock x:Name="ReserveIpDescription" TextWrapping="Wrap" Foreground="#536D60" LineHeight="20" Text="DNS-отказоустойчивость и ручные адреса через точку с запятой: программа проверяет все IPv4-адреса и подключается к доступному. Для всех адресов действует единый SSH-порт и ключ сервера."/>
+                        <TextBlock Text="Рекомендуемые значения: проверка IP / установка SSH" FontWeight="SemiBold" Foreground="#176D4A" Margin="0,12,0,5"/>
+                        <TextBlock Foreground="#536D60" LineHeight="20" Text="Стабильная проводная сеть или офисный Wi-Fi — 1 / 2 сек."/>
+                        <TextBlock Foreground="#536D60" LineHeight="20" Text="Wi-Fi через VPN или соединение с повышенной задержкой — 2 / 5 сек."/>
+                        <TextBlock Foreground="#536D60" LineHeight="20" Text="Нестабильная сеть — 3 / 8 сек."/>
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </ScrollViewer>
+              </TabItem>
+            </TabControl>
+          </Border>
+          </ContentControl>
+
+          <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch" Background="Transparent" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"/>
+
+          <Border Grid.Row="3" Background="#102433" CornerRadius="13" Margin="0,5,0,0" Padding="12" ClipToBounds="True">
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="ЖУРНАЛ ПОДКЛЮЧЕНИЯ" Foreground="#8BC9EA" FontWeight="Bold" Margin="3,0,0,7" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="CopyLogButton" Content="Копировать" Click="CopyLog_Click" Style="{StaticResource NeutralButton}" MinWidth="96" MinHeight="30" Height="30" Padding="11,3" Margin="3,0,0,5" FontSize="12" IsEnabled="False"/>
+                <Button Content="Очистить" Click="ClearLog_Click" Style="{StaticResource NeutralButton}" MinWidth="82" MinHeight="30" Height="30" Padding="11,3" Margin="3,0,0,5" FontSize="12"/>
+              </StackPanel>
+              <TextBox x:Name="LogBox" Grid.Row="1" Grid.ColumnSpan="2" Style="{x:Null}" IsReadOnly="True" TextWrapping="NoWrap"
+                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Background="Transparent" Foreground="#E2F1F8"
+                       BorderThickness="0" FontFamily="Consolas" FontSize="13" Padding="2"/>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Grid>
+  </ScrollViewer>
+</Window>

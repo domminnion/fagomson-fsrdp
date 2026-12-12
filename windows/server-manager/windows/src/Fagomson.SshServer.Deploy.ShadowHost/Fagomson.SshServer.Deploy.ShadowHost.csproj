@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\ManagerVersion.props" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <AssemblyName>Fagomson.SSH.Server.ShadowHost</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest><StartupObject>ShadowHost</StartupObject>
+    <Product>Fagomson SSH Server Manager Shadow Helper</Product>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\Fagomson.SshServer.Deploy.Windows\Fagomson.SshServer.Deploy.Windows.csproj" /></ItemGroup>
+</Project>

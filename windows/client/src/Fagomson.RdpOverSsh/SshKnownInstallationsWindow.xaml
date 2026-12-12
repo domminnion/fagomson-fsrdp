@@ -1,0 +1,54 @@
+<Window x:Class="Fagomson.RdpOverSsh.SshKnownInstallationsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Управление известными установками" Width="760" Height="680" MinWidth="650" MinHeight="540"
+        WindowStartupLocation="CenterOwner" Background="#EDF2F6" ShowInTaskbar="True">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Padding="24,18">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#0B376A"/><GradientStop Color="#2181BD" Offset="1"/></LinearGradientBrush></Border.Background>
+      <StackPanel>
+        <TextBlock x:Name="HeadingText" Text="Управление известными установками" FontFamily="Trebuchet MS" FontSize="23" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+        <TextBlock x:Name="SubheadingText" Text="Безопасная очистка устаревшей привязки" Foreground="#C7E2F2" Margin="0,5,0,0"/>
+      </StackPanel>
+    </Border>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="20">
+        <Border Background="White" BorderBrush="#C9DCE8" BorderThickness="1" CornerRadius="11" Padding="17">
+          <StackPanel>
+            <TextBlock x:Name="InstallationLabel" Text="Известная установка" Foreground="#174D70" FontWeight="SemiBold"/>
+            <ComboBox x:Name="InstallationBox" DisplayMemberPath="TargetText" MinHeight="36" Margin="0,8,0,0" SelectionChanged="InstallationChanged"/>
+            <TextBlock x:Name="ProfileText" Margin="0,12,0,0" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock x:Name="KeyText" Margin="0,5,0,0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="FingerprintText" Margin="0,5,0,0" FontFamily="Consolas" FontSize="12" Foreground="#52677A" TextWrapping="Wrap"/>
+            <TextBlock x:Name="RecordedStateText" Margin="0,8,0,0" Foreground="#667A8C" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border Margin="0,13,0,0" Background="#EDF6FB" BorderBrush="#B7D3E8" BorderThickness="1" CornerRadius="11" Padding="17">
+          <StackPanel>
+            <TextBlock x:Name="AccessLabel" Text="Проверка запасного входа" FontWeight="SemiBold" Foreground="#174D70"/>
+            <TextBlock x:Name="PasswordHint" Text="Оставьте поле пустым, чтобы проверить пароль из профиля, или введите пароль SSH." Margin="0,7,0,0" TextWrapping="Wrap" Foreground="#52677A"/>
+            <PasswordBox x:Name="PasswordBox" MinHeight="34" Margin="0,9,0,0" PasswordChanged="PasswordChanged"/>
+            <Button x:Name="VerifyButton" Content="Проверить парольный доступ" Click="Verify_Click" Style="{StaticResource NeutralButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+            <TextBlock x:Name="AccessStateText" Text="Доступ не проверен. Очистка заблокирована." Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#A06C00"/>
+          </StackPanel>
+        </Border>
+        <Border Margin="0,13,0,0" Background="#FFF5F1" BorderBrush="#E9B9AC" BorderThickness="1" CornerRadius="11" Padding="17">
+          <StackPanel>
+            <CheckBox x:Name="ConfirmCheck" Checked="ConfirmationChanged" Unchecked="ConfirmationChanged">
+              <TextBlock x:Name="ConfirmationText" Text="Подтверждаю: сервер переустановлен и настроен с новыми ключами; сведения о выбранной прежней установке больше не нужны." TextWrapping="Wrap"/>
+            </CheckBox>
+            <TextBlock x:Name="SafetyText" Text="Очищается только выбранная привязка. Файлы ключей, серверные настройки и другие профили не изменяются. Это не отзыв доступа." Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#8C4C3C"/>
+          </StackPanel>
+        </Border>
+        <TextBlock x:Name="ResultText" Margin="0,13,0,0" TextWrapping="Wrap" Foreground="#52677A"/>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Padding="18,12" Background="#F5F8FB" BorderBrush="#D5E1EC" BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="CloseButton" Content="Закрыть" Click="Close_Click" Style="{StaticResource NeutralButton}" MinWidth="105"/>
+        <Button x:Name="ClearButton" Content="Очистить сведения" Click="Clear_Click" Style="{StaticResource DangerButton}" IsEnabled="False" MinWidth="175" ToolTipService.ShowOnDisabled="True"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

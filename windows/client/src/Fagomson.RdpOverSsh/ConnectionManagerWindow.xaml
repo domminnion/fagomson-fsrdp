@@ -1,0 +1,650 @@
+<Window x:Class="Fagomson.RdpOverSsh.ConnectionManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Fagomson.RdpOverSsh.Controls"
+        xmlns:services="clr-namespace:Fagomson.RdpOverSsh.Services"
+        Title="FSRDP — диспетчер подключений"
+        Width="1180"
+        Height="760"
+        MinWidth="820"
+        MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        WindowState="Maximized"
+        Background="#EEF4F6"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <services:ServerOsIconConverter x:Key="ServerOsIcon"/>
+        <BooleanToVisibilityConverter x:Key="SessionIndicatorVisibility"/>
+        <Style x:Key="WorkspaceActionButton" TargetType="Button">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="14,5"/>
+            <Setter Property="Margin" Value="0,7,0,0"/>
+            <Setter Property="Foreground" Value="#16405A"/>
+            <Setter Property="Background" Value="#F8FBFC"/>
+            <Setter Property="BorderBrush" Value="#BCD1DC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#E5F2F8"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#73A9C5"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#D6EAF3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DisconnectButton" TargetType="Button" BasedOn="{StaticResource WorkspaceActionButton}">
+            <Setter Property="Foreground" Value="#A83B3B"/>
+            <Setter Property="Background" Value="#FFF7F7"/>
+            <Setter Property="BorderBrush" Value="#E4B1B1"/>
+        </Style>
+
+        <Style x:Key="FocusBarButton" TargetType="Button">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MinWidth" Value="34"/>
+            <Setter Property="Padding" Value="11,0"/>
+            <Setter Property="Background" Value="#F5FAFC"/>
+            <Setter Property="BorderBrush" Value="#9FC3D4"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#17465F"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder" CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#E5F2F8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#D6EAF3"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#4895BA"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FocusMenuItem" TargetType="MenuItem">
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Foreground" Value="#173F55"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style x:Key="ProfileRowItemStyle" TargetType="ListBoxItem">
+                                <Setter Property="MinHeight" Value="52"/>
+                                <Setter Property="Padding" Value="10,6"/>
+                                <Setter Property="Margin" Value="0,0,0,6"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                <Setter Property="Background" Value="#F3F8FA"/>
+                                <Setter Property="BorderBrush" Value="#C7DAE3"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border Padding="{TemplateBinding Padding}"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="9">
+                                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#EBF5F9"/>
+                                        <Setter Property="BorderBrush" Value="#92BACC"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#E1F1F8"/>
+                                        <Setter Property="BorderBrush" Value="#359EC6"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+    </Window.Resources>
+
+    <Grid x:Name="ManagerRoot">
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="HeaderRow" Height="78"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border x:Name="ManagerHeader" Grid.Row="0" Background="#153E56">
+            <Grid Margin="24,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Foreground="White"
+                               FontSize="23"
+                               FontWeight="Bold"
+                               Text="Диспетчер подключений"/>
+                    <TextBlock x:Name="SessionCountText"
+                               Margin="0,4,0,0"
+                               Foreground="#C8DFEA"
+                               FontSize="12"
+                               Text="Активные подключения и окна"/>
+                    <TextBlock x:Name="ModeText"
+                               Margin="0,2,0,0"
+                               Foreground="#9FC3D4"
+                               FontSize="11"
+                               Text="Параллельный режим"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                    <Button Height="36"
+                            Margin="0,0,10,0"
+                            Padding="14,0"
+                            Click="ExpandActiveTab_Click"
+                            Background="#E7F2F7"
+                            BorderBrush="#8CB4C7"
+                            BorderThickness="1"
+                            Foreground="#17465F"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Content="Развернуть вкладку"
+                            ToolTip="Показать только активную вкладку на весь экран"/>
+                    <Button x:Name="ReturnToMainButton"
+                            Height="36"
+                            Margin="0,0,10,0"
+                            Padding="14,0"
+                            Click="MainWindow_Click"
+                            Background="#F5FAFC"
+                            BorderBrush="#9FC3D4"
+                            BorderThickness="1"
+                            Foreground="#17465F"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Content="← Главное окно"
+                            ToolTip="Вернуться в основное окно FSRDP"/>
+                    <Button x:Name="FullScreenButton" Content="На весь экран" Height="36"
+                            Padding="14,0" Click="FullScreen_Click" ToolTip="Диспетчер на весь экран (F11)"/>
+                    <Button x:Name="ToolbarSettingsButton" Height="36" Margin="10,0,0,0"
+                            Padding="12,0" Click="ToolbarSettings_Click" Content="Настройки панели"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border x:Name="FocusHeader"
+                Grid.Row="0"
+                Padding="12,0"
+                Background="#153E56"
+                Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Height="32"
+                        Margin="0,0,12,0"
+                        Padding="13,0"
+                        Click="RestoreDispatcher_Click"
+                        Background="#F5FAFC"
+                        BorderBrush="#9FC3D4"
+                        BorderThickness="1"
+                        Foreground="#17465F"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Content="← В диспетчер"
+                        ToolTip="Вернуть панели диспетчера (Esc или F11)"/>
+
+                <Button x:Name="PreviousFocusTabButton"
+                        Grid.Column="1"
+                        Style="{StaticResource FocusBarButton}"
+                        Click="PreviousTab_Click"
+                        Content="‹"
+                        FontSize="19"
+                        ToolTip="Предыдущая вкладка (Ctrl+Alt+PageUp)"/>
+
+                <Button x:Name="FocusTabSelectorButton"
+                        Grid.Column="2"
+                        Margin="7,0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Style="{StaticResource FocusBarButton}"
+                        Click="ShowTabsMenu_Click"
+                        ToolTip="Показать все открытые вкладки">
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="FocusTabsMenu"
+                                     Placement="Bottom"
+                                     ItemContainerStyle="{StaticResource FocusMenuItem}"/>
+                    </Button.ContextMenu>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="FocusTabPosition"
+                                   Margin="0,0,10,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="#3D718B"
+                                   FontWeight="Bold"/>
+                        <TextBlock x:Name="FocusTabTitle"
+                                   Grid.Column="1"
+                                   VerticalAlignment="Center"
+                                   Foreground="#173F55"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="#4D7A90"
+                                   Text="▾"/>
+                    </Grid>
+                </Button>
+
+                <Button x:Name="NextFocusTabButton"
+                        Grid.Column="3"
+                        Style="{StaticResource FocusBarButton}"
+                        Click="NextTab_Click"
+                        Content="›"
+                        FontSize="19"
+                        ToolTip="Следующая вкладка (Ctrl+Alt+PageDown)"/>
+
+                <Button x:Name="FocusActionsButton"
+                        Grid.Column="4"
+                        Margin="12,0,0,0"
+                        Style="{StaticResource FocusBarButton}"
+                        Click="ShowActionsMenu_Click"
+                        Content="Действия  ▾"
+                        ToolTip="Действия для профиля активной вкладки">
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="FocusActionsMenu"
+                                     Placement="Bottom"
+                                     Opened="FocusActionsMenu_Opened">
+                            <MenuItem x:Name="ActionRdpItem"
+                                      Style="{StaticResource FocusMenuItem}"
+                                      Header="RDP"
+                                      IsCheckable="True"
+                                      Click="ActionRdp_Click"/>
+                            <MenuItem x:Name="ActionDisconnectRdpItem"
+                                      Style="{StaticResource FocusMenuItem}"
+                                      Header="Отключить RDP"
+                                      Click="DisconnectDesktop_Click"/>
+                            <MenuItem x:Name="ActionTerminalItem"
+                                      Style="{StaticResource FocusMenuItem}"
+                                      Header="Терминал"
+                                      IsCheckable="True"
+                                      Click="ActionTerminal_Click"/>
+                            <MenuItem x:Name="ActionSftpItem"
+                                      Style="{StaticResource FocusMenuItem}"
+                                      Header="SFTP"
+                                      IsCheckable="True"
+                                      Click="ActionSftp_Click"/>
+                            <Separator/>
+                            <MenuItem x:Name="ActionCloseTabItem"
+                                      Style="{StaticResource FocusMenuItem}"
+                                      Header="Закрыть текущую вкладку"
+                                      Click="ActionCloseTab_Click"/>
+                            <Separator/>
+                            <MenuItem x:Name="ActionDisconnectItem"
+                                      Style="{StaticResource FocusMenuItem}"
+                                      Header="Завершить сессию"
+                                      Foreground="#A83B3B"
+                                      FontWeight="SemiBold"
+                                      Click="ActionDisconnect_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+
+                <CheckBox x:Name="FocusAutoHideCheck"
+                          Grid.Column="6" Margin="14,0,0,0"
+                          VerticalAlignment="Center" Foreground="#EAF4F8"
+                          Content="Включить автоскрытие панели"
+                          Checked="FocusAutoHide_Changed"
+                          Unchecked="FocusAutoHide_Changed"/>
+
+                <Button x:Name="FocusCloseTabButton" Grid.Column="5" Margin="12,0,0,0"
+                        Style="{StaticResource FocusBarButton}" Content="Закрыть вкладку"
+                        Click="ActionCloseTab_Click" ToolTip="Закрыть текущую вкладку, не остальные подключения"/>
+                <StackPanel Grid.Column="7" Orientation="Horizontal" Margin="12,0,0,0">
+                    <Button x:Name="FocusReturnToMainButton" Style="{StaticResource FocusBarButton}"
+                            Content="← Главное окно" Click="MainWindow_Click" ToolTip="Вернуться в основное окно FSRDP"/>
+                    <Button x:Name="FocusToolbarSettingsButton" Style="{StaticResource FocusBarButton}" Margin="6,0,0,0"
+                            Content="⚙" ToolTip="Настройки панели" Click="ToolbarSettings_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="ManagerBody" Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ProfilesColumn" Width="268"/>
+                <ColumnDefinition x:Name="ProfilesGutterColumn" Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="ProfilesSidebar" Grid.Column="0"
+                    Padding="12"
+                    Background="#FDFEFE"
+                    BorderBrush="#C9DADF"
+                    BorderThickness="1"
+                    CornerRadius="13">
+                <TabControl x:Name="ProfileTabs"
+                            SelectionChanged="ProfileTabs_SelectionChanged"
+                            Background="Transparent" BorderThickness="0" Padding="0">
+                    <TabControl.Resources>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Padding" Value="9,6"/>
+                            <Setter Property="FontSize" Value="11"/>
+                            <Setter Property="Foreground" Value="#173F55"/>
+                            <Setter Property="Background" Value="#F3F8FA"/>
+                            <Setter Property="BorderBrush" Value="#C7DAE3"/>
+                        </Style>
+                    </TabControl.Resources>
+                    <TabItem x:Name="OpenProfilesTab" Header="Открытые">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+        
+                            <StackPanel Margin="4,2,4,12">
+                                <TextBlock Foreground="#31576A"
+                                           FontSize="12"
+                                           FontWeight="Bold"
+                                           Text="АКТИВНЫЕ ПРОФИЛИ"/>
+                                <TextBlock Margin="0,4,0,0"
+                                           Foreground="#718995"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Text="Отключение профиля закрывает все связанные вкладки."/>
+                                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#10C85A" VerticalAlignment="Center"/>
+                                    <TextBlock Text="SSH" FontSize="10" Foreground="#31576A" Margin="4,0,10,0"/>
+                                    <Ellipse Width="8" Height="8" Fill="#006BFF" VerticalAlignment="Center"/>
+                                    <TextBlock Text="RDP" FontSize="10" Foreground="#31576A" Margin="4,0,10,0"/>
+                                    <Ellipse Width="8" Height="8" Fill="#FFD600" Stroke="#B78F00" StrokeThickness="0.6" VerticalAlignment="Center"/>
+                                    <TextBlock Text="SFTP" FontSize="10" Foreground="#31576A" Margin="4,0,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+        
+                            <ListBox x:Name="SessionsList" Grid.Row="1"
+                                     ItemsSource="{Binding Sessions}"
+                                     ItemContainerStyle="{StaticResource ProfileRowItemStyle}"
+                                     SelectionMode="Single"
+                                     SelectionChanged="Profiles_SelectionChanged"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     HorizontalContentAlignment="Stretch"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling"
+                                     VirtualizingPanel.ScrollUnit="Pixel">
+        
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Image Grid.Column="0" Width="16" Height="16"
+                                                   Margin="0,0,6,0" VerticalAlignment="Center"
+                                                   Source="{Binding OperatingSystem.ShortName, Converter={StaticResource ServerOsIcon}}"
+                                                   ToolTip="{Binding OperatingSystem.Description}"
+                                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="Source" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                            <TextBlock Grid.Column="1"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="#173F55"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding ProfileName}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTipService.InitialShowDelay="250"
+                                                       ToolTipService.ShowDuration="20000">
+                                                <TextBlock.ToolTip>
+                                                    <ToolTip>
+                                                        <StackPanel MaxWidth="420">
+                                                            <TextBlock Text="{Binding ProfileName}"
+                                                                       FontWeight="Bold" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding StateText}" Margin="0,5,0,0"/>
+                                                            <TextBlock Text="{Binding ConnectionDetails}"
+                                                                       Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding RdpStateText}"
+                                                                       Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </ToolTip>
+                                                </TextBlock.ToolTip>
+                                            </TextBlock>
+                                            <StackPanel Grid.Column="2" Margin="7,0,0,0"
+                                                        VerticalAlignment="Center" Orientation="Horizontal">
+                                                <Ellipse Width="9" Height="9" Margin="0,0,4,0"
+                                                         Fill="#10C85A" Stroke="#098C3D" StrokeThickness="0.6"
+                                                         Visibility="{Binding IsSshActive, Converter={StaticResource SessionIndicatorVisibility}}"
+                                                         ToolTip="SSH: подключение активно"/>
+                                                <Ellipse Width="9" Height="9" Margin="0,0,4,0"
+                                                         Fill="#006BFF" Stroke="#004DB8" StrokeThickness="0.6"
+                                                         Visibility="{Binding IsRdpActive, Converter={StaticResource SessionIndicatorVisibility}}"
+                                                         ToolTip="RDP: подключение активно"/>
+                                                <Ellipse Width="9" Height="9"
+                                                         Fill="#FFD600" Stroke="#B78F00" StrokeThickness="0.8"
+                                                         Visibility="{Binding IsSftpActive, Converter={StaticResource SessionIndicatorVisibility}}"
+                                                         ToolTip="SFTP: открыт инструмент"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="3" Tag="{Binding}"
+                                                    Click="ProfileActions_Click"
+                                                    Content="Действия ▾"
+                                                    MinHeight="30" Height="30"
+                                                    Padding="7,3" Margin="8,0,0,0"
+                                                    FontSize="11"
+                                                    ToolTip="{Binding ProfileName}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource WorkspaceActionButton}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+        
+                            <Border x:Name="EmptyState"
+                                    Grid.Row="1"
+                                    Padding="14"
+                                    VerticalAlignment="Center"
+                                    Background="#F3F8FA"
+                                    BorderBrush="#CADCE4"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Visibility="Collapsed">
+                                <TextBlock HorizontalAlignment="Center"
+                                           Foreground="#6E8792"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Text="Нет активных подключений."/>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+                    <TabItem x:Name="AvailableProfilesTab" Header="Профили">
+                        <Grid Margin="0,10,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="AvailableProfileHintText"
+                                       Margin="4,0,4,8" FontSize="11" Foreground="#718995"
+                                       TextWrapping="Wrap"
+                                       Text="Сохранённые профили. Новые подключения открываются здесь же."/>
+                            <TextBox x:Name="AvailableProfileSearch"
+                                     Grid.Row="1" Height="32" Margin="0,0,0,10"
+                                     Padding="8,4" VerticalContentAlignment="Center"
+                                     BorderBrush="#C7DAE3" Foreground="#173F55"
+                                     ToolTip="Поиск профиля по имени"
+                                     TextChanged="AvailableProfileSearch_TextChanged"/>
+                            <ListBox x:Name="AvailableProfilesList" Grid.Row="2"
+                                     ItemContainerStyle="{StaticResource ProfileRowItemStyle}"
+                                     SelectionMode="Single" BorderThickness="0"
+                                     Background="Transparent"
+                                     HorizontalContentAlignment="Stretch"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling"
+                                     VirtualizingPanel.ScrollUnit="Pixel">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Image Width="16" Height="16" Margin="0,0,6,0"
+                                                   VerticalAlignment="Center"
+                                                   Source="{Binding ServerType, Converter={StaticResource ServerOsIcon}}"
+                                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Style.Triggers>
+                                                            <Trigger Property="Source" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                                       Foreground="#173F55" FontSize="13" FontWeight="SemiBold"
+                                                       Text="{Binding ProfileName}" TextTrimming="CharacterEllipsis"
+                                                       ToolTipService.InitialShowDelay="250"
+                                                       ToolTipService.ShowDuration="20000">
+                                                <TextBlock.ToolTip>
+                                                    <ToolTip>
+                                                        <StackPanel MaxWidth="420">
+                                                            <TextBlock Text="{Binding ProfileName}" FontWeight="Bold" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding ConnectionSummary}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding StateText}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </ToolTip>
+                                                </TextBlock.ToolTip>
+                                            </TextBlock>
+                                            <StackPanel Grid.Column="2" Margin="7,0,0,0"
+                                                        VerticalAlignment="Center" Orientation="Horizontal">
+                                                <Ellipse Width="9" Height="9" Margin="0,0,4,0"
+                                                         Fill="#10C85A" Stroke="#098C3D" StrokeThickness="0.6"
+                                                         Visibility="{Binding IsSshActive, Converter={StaticResource SessionIndicatorVisibility}}"
+                                                         ToolTip="SSH"/>
+                                                <Ellipse Width="9" Height="9" Margin="0,0,4,0"
+                                                         Fill="#006BFF" Stroke="#004DB8" StrokeThickness="0.6"
+                                                         Visibility="{Binding IsRdpActive, Converter={StaticResource SessionIndicatorVisibility}}"
+                                                         ToolTip="RDP"/>
+                                                <Ellipse Width="9" Height="9"
+                                                         Fill="#FFD600" Stroke="#B78F00" StrokeThickness="0.8"
+                                                         Visibility="{Binding IsSftpActive, Converter={StaticResource SessionIndicatorVisibility}}"
+                                                         ToolTip="SFTP"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="3" Tag="{Binding}"
+                                                    Click="AvailableProfileActions_Click"
+                                                    Content="Действия ▾"
+                                                    MinHeight="30" Height="30" Padding="7,3" Margin="8,0,0,0"
+                                                    FontSize="11" ToolTip="{Binding ProfileName}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource WorkspaceActionButton}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock x:Name="AvailableProfilesEmptyText" Grid.Row="2"
+                                       Margin="12" VerticalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" Foreground="#718995" Visibility="Collapsed"/>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <Border x:Name="WorkspaceFrame" Grid.Column="2"
+                    Background="White"
+                    BorderBrush="#BFD2DC"
+                    BorderThickness="1"
+                    CornerRadius="13">
+                <controls:SessionWorkspaceControl x:Name="Workspace"
+                                                  Sessions="{Binding ItemsSource, ElementName=SessionsList}"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

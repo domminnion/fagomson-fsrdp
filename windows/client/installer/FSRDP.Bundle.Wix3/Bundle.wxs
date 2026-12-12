@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:bal="http://schemas.microsoft.com/wix/BalExtension"
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+  <Bundle
+    Name="Fagomson Secure RDP Client"
+    Manufacturer="Fagomson"
+    Version="$(var.BundleVersion)"
+    UpgradeCode="3B195901-29B2-49F2-9909-B9D454E8DB5D"
+    IconSourceFile="$(var.AssetsDir)\FSRDP.ico"
+    Compressed="yes">
+
+    <Variable Name="DeleteUserData" Type="numeric" Value="0" bal:Overridable="yes" />
+    <Variable Name="ReleaseLabel" Type="string" Value="$(var.ProductVersion) Stable · Setup $(var.SetupBuildStamp)" />
+
+    <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.HyperlinkLicense">
+      <bal:WixStandardBootstrapperApplication
+        LicenseUrl=""
+        ThemeFile="$(var.InstallerSourceDir)\FSRDP.theme.xml"
+        LocalizationFile="$(var.InstallerSourceDir)\FSRDP.ru-ru.wxl"
+        LogoFile="$(var.AssetsDir)\FSRDP.png"
+        ShowVersion="yes"
+        ShowFilesInUse="yes"
+        SuppressOptionsUI="yes"
+        LaunchTarget="[LocalAppDataFolder]Programs\FSRDP\FSRDP.exe"
+        LaunchWorkingFolder="[LocalAppDataFolder]Programs\FSRDP" />
+    </BootstrapperApplicationRef>
+
+    <util:RegistrySearch Id="NetFramework48ReleaseSearch" Variable="NetFramework48Release" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Value="Release" Result="value" Win64="yes" />
+
+    <Chain>
+      <ExePackage
+        Id="NetFramework48"
+        DisplayName="Microsoft .NET Framework 4.8"
+        SourceFile="$(var.NetFx48Path)"
+        Cache="no"
+        DetectCondition="NetFramework48Release &gt;= 528040"
+        InstallCommand="/q /norestart /ChainingPackage &quot;[WixBundleName]&quot;"
+        RepairCommand="/q /norestart /repair /ChainingPackage &quot;[WixBundleName]&quot;"
+        UninstallCommand="/uninstall /q /norestart /ChainingPackage &quot;[WixBundleName]&quot;"
+        Protocol="netfx4"
+        PerMachine="yes"
+        Permanent="yes"
+        Vital="yes" />
+
+      <MsiPackage Id="FSRDPMsi" SourceFile="$(var.MsiPath)" Vital="yes">
+        <MsiProperty Name="DELETEUSERDATA" Value="[DeleteUserData]" />
+        <MsiProperty Name="FSRDPSETUPUI" Value="[WixBundleUILevel]" />
+      </MsiPackage>
+    </Chain>
+  </Bundle>
+</Wix>

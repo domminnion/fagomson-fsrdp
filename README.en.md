@@ -24,6 +24,11 @@ FSRDP brings together a remote access client and an OpenSSH server manager. The 
 
 Stable **Windows x64** installers and their SHA-256 checksums are available on the [download page](https://fagomson.info/en/projects/fsrdp/#windows).
 
+### Build from source
+
+- [Fagomson Secure RDP Client](./windows/client/README.md)
+- [Fagomson SSH Server Manager](./windows/server-manager/README.md)
+
 ## Videos
 
 | Windows · client and server manager | Android · FSRDP Mobile |

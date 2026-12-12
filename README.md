@@ -24,6 +24,11 @@ FSRDP объединяет клиент для удалённого доступ
 
 Стабильные установщики для **Windows x64** и их контрольные суммы SHA-256 доступны [на странице загрузки](https://fagomson.info/ru/projects/fsrdp/#windows).
 
+### Сборка из исходников
+
+- [Fagomson Secure RDP Client](./windows/client/README.md)
+- [Fagomson SSH Server Manager](./windows/server-manager/README.md)
+
 ## Видео
 
 | Windows · клиент и серверная панель | Android · FSRDP Mobile |

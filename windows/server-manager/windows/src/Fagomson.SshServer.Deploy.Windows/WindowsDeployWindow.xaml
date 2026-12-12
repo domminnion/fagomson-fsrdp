@@ -1,0 +1,768 @@
+<Window x:Class="Fagomson.SshServer.Deploy.Windows.WindowsDeployWindow"
+        Icon="Assets/FagomsonServerDeploy-A.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Fagomson.SshServer.Deploy.Windows"
+        Title="Fagomson SSH Server Manager"
+        Width="1050" Height="700" MinWidth="920" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="#F2F7F9"
+        FontFamily="Trebuchet MS">
+    <Window.Resources>
+        <Style x:Key="RoundedUserSelector" TargetType="{x:Type ComboBox}">
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="MinWidth" Value="280"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="IsEditable" Value="False"/>
+            <Setter Property="IsTextSearchEnabled" Value="True"/>
+            <Setter Property="MaxDropDownHeight" Value="320"/>
+            <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="{x:Type ComboBoxItem}">
+                                <Setter Property="Padding" Value="12,8" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="VerticalContentAlignment" Value="Center" />
+                                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                                            <Border x:Name="ItemBackground"
+                                                    Padding="{TemplateBinding Padding}"
+                                                    Background="Transparent"
+                                                    CornerRadius="8">
+                                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Ellipse x:Name="SelectionDot" Width="8" Height="8" Fill="Transparent" Stroke="#8CC3D9" StrokeThickness="1" VerticalAlignment="Center"/><ContentPresenter Grid.Column="1" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" /></Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsHighlighted" Value="True">
+                                                    <Setter TargetName="ItemBackground" Property="Background" Value="#E5F3F8" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="SelectionDot" Property="Fill" Value="#11966A"/><Setter TargetName="SelectionDot" Property="Stroke" Value="#11966A"/>
+                                                    <Setter TargetName="ItemBackground" Property="Background" Value="#D8EDF5" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="ItemBackground" Property="Opacity" Value="0.48" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style></Setter.Value></Setter>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type ComboBox}">
+                                <Grid x:Name="SelectorRoot">
+                                    <ToggleButton x:Name="DropDownToggle"
+                                                  Focusable="False" ClickMode="Press"
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                                <Border x:Name="PillChrome"
+                                                        Background="#F7FBFD"
+                                                        BorderBrush="#8CC3D9"
+                                                        BorderThickness="1"
+                                                        CornerRadius="20">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#102A39" BlurRadius="7"
+                                                                          ShadowDepth="1" Opacity="0.16" />
+                                                    </Border.Effect>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="PillChrome" Property="Background" Value="#EAF5F9" />
+                                                        <Setter TargetName="PillChrome" Property="BorderBrush" Value="#55A5C5" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="PillChrome" Property="Background" Value="#E2F1F7" />
+                                                        <Setter TargetName="PillChrome" Property="BorderBrush" Value="#2C8DB3" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <Ellipse Width="8" Height="8" Fill="#11966A" Margin="16,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                    <ContentPresenter x:Name="SelectedUser"
+                                                      Margin="36,0,38,0"
+                                                      HorizontalAlignment="Left"
+                                                      VerticalAlignment="Center"
+                                                      IsHitTestVisible="False"
+                                                      RecognizesAccessKey="True"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
+                                    <Path x:Name="DropDownArrow"
+                                          Width="9" Height="5" Margin="0,0,15,0"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          IsHitTestVisible="False"
+                                          Data="M 0 0 L 4.5 4.5 L 9 0"
+                                          Stroke="#31566A" StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Popup x:Name="PART_Popup"
+                                           Placement="Bottom"
+                                           PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                           IsOpen="{TemplateBinding IsDropDownOpen}"
+                                           AllowsTransparency="True"
+                                           Focusable="False"
+                                           PopupAnimation="Fade">
+                                        <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,5,0,0" Padding="4"
+                                                Background="#FFFFFF"
+                                                BorderBrush="#8CC3D9"
+                                                BorderThickness="1"
+                                                CornerRadius="12">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#102A39" BlurRadius="12"
+                                                                  ShadowDepth="2" Opacity="0.22" />
+                                            </Border.Effect>
+                                            <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                                          CanContentScroll="True"
+                                                          VerticalScrollBarVisibility="Auto">
+                                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter TargetName="DropDownArrow" Property="Stroke" Value="#087DAA" />
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter TargetName="SelectorRoot" Property="Opacity" Value="0.46" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+    <Grid x:Name="WorkflowRoot" Visibility="Collapsed" IsEnabled="False">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="92" />
+            <RowDefinition Height="*" />
+            <RowDefinition x:Name="NavigationRow" Height="78" />
+        </Grid.RowDefinitions>
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#123B51" />
+                    <GradientStop Color="#176B91" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid Margin="28,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Fagomson SSH Server Manager" Foreground="White"
+                               FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" ToolTip="Fagomson SSH Server Manager" />
+                    <TextBlock x:Name="HeaderSubtitleText" Text="GitHub Win32-OpenSSH для Windows"
+                               Foreground="#D8EEF7" FontSize="13" Margin="0,4,12,0" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Button x:Name="ProfileCleanupButton" Visibility="Collapsed" Height="40" MinHeight="40" Margin="0,0,8,0"
+                            Style="{StaticResource SecondaryButton}" Padding="10,6" Click="ProfileCleanup_Click"
+                            IsEnabled="{Binding IsEnabled, ElementName=LanguageSelector}" />
+                    <Button x:Name="DocumentationButton" Width="132" Height="40" MinHeight="40" Margin="0,0,8,0"
+                            Style="{StaticResource SecondaryButton}" Padding="10,6" Click="Documentation_Click"
+                            IsEnabled="{Binding IsEnabled, ElementName=LanguageSelector}" />
+                    <Button x:Name="ProgramSettingsButton" Width="118" Height="40" MinHeight="40" Padding="10,6" Margin="0,0,8,0"
+                            Style="{StaticResource SecondaryButton}" Click="ProgramSettings_Click"
+                            IsEnabled="{Binding IsEnabled, ElementName=LanguageSelector}" />
+                    <ComboBox x:Name="LanguageSelector" Visibility="Collapsed" Width="146" Height="40"
+                              Margin="0,0,12,0" Padding="0"
+                              Background="Transparent" BorderThickness="0"
+                              Foreground="{StaticResource Ink}"
+                              SelectionChanged="LanguageSelector_SelectionChanged"
+                              SnapsToDevicePixels="True" UseLayoutRounding="True">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="{x:Type ComboBoxItem}">
+                                <Setter Property="Padding" Value="12,8" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="VerticalContentAlignment" Value="Center" />
+                                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                                            <Border x:Name="ItemBackground"
+                                                    Padding="{TemplateBinding Padding}"
+                                                    Background="Transparent"
+                                                    CornerRadius="8">
+                                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsHighlighted" Value="True">
+                                                    <Setter TargetName="ItemBackground" Property="Background" Value="#E5F3F8" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="ItemBackground" Property="Background" Value="#D8EDF5" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="ItemBackground" Property="Opacity" Value="0.48" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                        <ComboBox.Template>
+                            <ControlTemplate TargetType="{x:Type ComboBox}">
+                                <Grid x:Name="SelectorRoot">
+                                    <ToggleButton x:Name="DropDownToggle"
+                                                  Focusable="False" ClickMode="Press"
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                                <Border x:Name="PillChrome"
+                                                        Background="#F7FBFD"
+                                                        BorderBrush="#8CC3D9"
+                                                        BorderThickness="1"
+                                                        CornerRadius="20">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#102A39" BlurRadius="7"
+                                                                          ShadowDepth="1" Opacity="0.16" />
+                                                    </Border.Effect>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="PillChrome" Property="Background" Value="#EAF5F9" />
+                                                        <Setter TargetName="PillChrome" Property="BorderBrush" Value="#55A5C5" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="PillChrome" Property="Background" Value="#E2F1F7" />
+                                                        <Setter TargetName="PillChrome" Property="BorderBrush" Value="#2C8DB3" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <ContentPresenter x:Name="SelectedLanguage"
+                                                      Margin="15,0,38,0"
+                                                      HorizontalAlignment="Left"
+                                                      VerticalAlignment="Center"
+                                                      IsHitTestVisible="False"
+                                                      RecognizesAccessKey="True"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
+                                    <Path x:Name="DropDownArrow"
+                                          Width="9" Height="5" Margin="0,0,15,0"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          IsHitTestVisible="False"
+                                          Data="M 0 0 L 4.5 4.5 L 9 0"
+                                          Stroke="#31566A" StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Popup x:Name="PART_Popup"
+                                           Placement="Bottom"
+                                           PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                           IsOpen="{TemplateBinding IsDropDownOpen}"
+                                           AllowsTransparency="True"
+                                           Focusable="False"
+                                           PopupAnimation="Fade">
+                                        <Border Width="146" Margin="0,5,0,0" Padding="4"
+                                                Background="#FFFFFF"
+                                                BorderBrush="#8CC3D9"
+                                                BorderThickness="1"
+                                                CornerRadius="12">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#102A39" BlurRadius="12"
+                                                                  ShadowDepth="2" Opacity="0.22" />
+                                            </Border.Effect>
+                                            <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                                          CanContentScroll="True"
+                                                          VerticalScrollBarVisibility="Auto">
+                                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter TargetName="DropDownArrow" Property="Stroke" Value="#087DAA" />
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter TargetName="SelectorRoot" Property="Opacity" Value="0.46" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ComboBox.Template>
+                        <ComboBoxItem Content="Русский" />
+                        <ComboBoxItem Content="English" />
+                    </ComboBox>
+                    <Border Background="#FFE7E7" BorderBrush="#D78A8A"
+                            BorderThickness="1" CornerRadius="14" Padding="14,7">
+                        <TextBlock x:Name="SystemChangeBadgeText" Text="СИСТЕМНАЯ УСТАНОВКА • ИЗМЕНЯЕТ WINDOWS"
+                                   Foreground="#912D2D" FontSize="11" FontWeight="Bold" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="22,20,22,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="225" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="White" BorderBrush="{StaticResource Line}"
+                    BorderThickness="1" CornerRadius="14" Padding="17">
+                <StackPanel>
+                    <TextBlock x:Name="StepsHeaderText" Text="ЭТАПЫ" Foreground="{StaticResource Blue}"
+                               FontSize="12" FontWeight="Bold" Margin="0,0,0,12" />
+                    <ListBox x:Name="StepsList" BorderThickness="0"
+                             Background="Transparent" IsHitTestVisible="False">
+                        <ListBox.Resources>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                                <Setter Property="FontFamily" Value="Trebuchet MS" />
+                                <Setter Property="FontSize" Value="14" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                                <Setter Property="Padding" Value="12,11" />
+                                <Setter Property="Margin" Value="0,2" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Item" Background="{TemplateBinding Background}"
+                                                    CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Item" Property="Background" Value="{StaticResource Sky}" />
+                                                    <Setter Property="Foreground" Value="{StaticResource Navy}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.Resources>
+                        <ListBoxItem x:Name="StepSettingsItem" Content="1   Настройка" />
+                        <ListBoxItem x:Name="StepPlanItem" Content="2   План" />
+                        <ListBoxItem x:Name="StepReadyItem" Content="3   Готово" />
+                    </ListBox>
+                    <Border Background="#FFF8E8" BorderBrush="#EACB83"
+                            BorderThickness="1" CornerRadius="9" Padding="12"
+                            Margin="0,22,0,0">
+                        <TextBlock x:Name="SafetyNoteText" Text="Перед запуском создайте точку восстановления или резервную копию системы и убедитесь, что сохранён альтернативный доступ к Windows."
+                                   Foreground="#765514" FontSize="11" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource Line}"
+                    BorderThickness="1" CornerRadius="14" Padding="27">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="StepEyebrow" Text="ШАГ 1 ИЗ 3"
+                               Foreground="{StaticResource Blue}" FontSize="12" FontWeight="Bold" />
+                    <StackPanel Grid.Row="1" Margin="0,6,0,18">
+                        <TextBlock x:Name="StepTitle" Text="Первоначальный парольный доступ"
+                                   FontSize="25" FontWeight="Bold" />
+                        <TextBlock x:Name="StepDescription"
+                                   Text="Мастер скачает официальный Win32-OpenSSH с GitHub и настроит сервер на выбранный порт."
+                                   Foreground="{StaticResource Muted}" FontSize="13"
+                                   TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <StackPanel x:Name="SettingsPanel">
+                                <Border x:Name="InstallationNoticePanel" Visibility="Collapsed"
+                                        Background="#FFF8E8" BorderBrush="#E6C17B" BorderThickness="1"
+                                        CornerRadius="10" Padding="16" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock x:Name="InstallationNoticeText" TextWrapping="Wrap" />
+                                        <Button x:Name="InstallationRefreshButton" HorizontalAlignment="Left"
+                                                Margin="0,12,0,0" Style="{StaticResource SecondaryButton}"
+                                                Click="InstallationRefresh_Click" />
+                                        <Button x:Name="IncompleteOpenSshRepairButton" Content="Переустановить текущую сборку…"
+                                                Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                                Style="{StaticResource SecondaryButton}" Click="SshRepairCurrent_Click" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="ValidationNotice" Visibility="Collapsed"
+                                        Background="#FFF0F0" BorderBrush="#E6A5A5"
+                                        BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,14">
+                                    <TextBlock x:Name="ValidationNoticeText" Foreground="#C43B3B"
+                                               FontSize="12" TextWrapping="Wrap" />
+                                </Border>
+                                <Border x:Name="UserKeyManagementPanel" Visibility="Collapsed" Background="#EFF8F3"
+                                        BorderBrush="#AFD9C4" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="Управление пользователями и ключами" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock Text="Создание пользователей и выпуск комплектов для действующего SSH. Подходит и для сервера, установленного другим способом." TextWrapping="Wrap" Margin="0,8,0,0" />
+                                        <Button x:Name="UserKeyManagementButton"
+                                                Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
+                                                HorizontalContentAlignment="Left" Padding="18,12"
+                                                Margin="0,12,0,0" Click="UserKeyManagement_Click">
+                                            <StackPanel MaxWidth="460">
+                                                <TextBlock x:Name="AdminPanelButtonTitle" Text="Панель администратора"
+                                                           FontSize="18" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" />
+                                                <TextBlock x:Name="AdminPanelButtonDescription"
+                                                           Text="Управление пользователями, ключами, доступом и сеансами"
+                                                           FontSize="12" FontWeight="Normal" Foreground="White"
+                                                           TextWrapping="Wrap" Margin="0,5,0,0" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="PasswordRecoveryPanel" Visibility="Collapsed"
+                                        Background="#FFF8E8" BorderBrush="#E6C17B"
+                                        BorderThickness="1" CornerRadius="11" Padding="16" Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <TextBlock x:Name="PasswordAccessTitleText" Text="Парольный доступ SSH" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock x:Name="PasswordAccessDescriptionText" Text="Состояние парольного доступа определяется автоматически. Ключи, учётные записи, порт и firewall не меняются."
+                                                   TextWrapping="Wrap" Margin="0,8,0,8" FontSize="12" />
+                                        <TextBlock Text="Существующие ограничения пользователей сохраняются. Если служба SSH остановлена, она будет запущена."
+                                                   TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" />
+                                        <TextBlock x:Name="PasswordRecoveryStatusText" TextWrapping="Wrap" FontSize="12"
+                                                   FontWeight="SemiBold" Foreground="#765514" Margin="0,0,0,8" />
+                                        <Border Background="#FFFDF4" BorderBrush="#E6C17B"
+                                                BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="StateVerificationText"
+                                                           Text="Текущее состояние может быть неточным. Для уточнения нажмите «Проверить состояние»."
+                                                           TextWrapping="Wrap" VerticalAlignment="Center"
+                                                           FontSize="11" Foreground="#765514" />
+                                                <Button x:Name="StateVerificationButton" Grid.Column="1"
+                                                        Content="Проверить состояние"
+                                                        Style="{StaticResource SecondaryButton}"
+                                                        MinWidth="170" Margin="12,0,0,0"
+                                                        Click="VerifyState_Click" />
+                                            </Grid>
+                                        </Border>
+                                        <CheckBox x:Name="PasswordRecoveryConfirmCheck"
+                                                  Checked="PasswordRecoveryConfirm_Changed" Unchecked="PasswordRecoveryConfirm_Changed">
+                                            <TextBlock x:Name="PasswordAccessConfirmText" Text="Разрешаю изменить парольный доступ SSH. Соединения могут прерваться."
+                                                       TextWrapping="Wrap" MaxWidth="480" />
+                                        </CheckBox>
+                                        <Button x:Name="PasswordRecoveryButton" Content="Восстановить"
+                                                Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
+                                                Margin="0,12,0,0" IsEnabled="False" Click="PasswordRecovery_Click" />
+                                        <TextBlock x:Name="PasswordAccessHintText" Text="Перед изменением убедитесь, что сохранён подходящий способ дальнейшего доступа."
+                                                   TextWrapping="Wrap" FontSize="12" Margin="0,10,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="SshMaintenancePanel" Visibility="Collapsed"
+                                        Background="#EFF7FA" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="11" Padding="16" Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <TextBlock Text="Переустановить / обновить SSH" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock Text="Обновляется только OpenSSH. Пользователи, ключи, профиль FSRDP и параметры доступа сохраняются."
+                                                   TextWrapping="Wrap" Margin="0,8,0,6" FontSize="12" />
+                                        <TextBlock Text="Источник обновления: официальный Win32-OpenSSH с GitHub. Системная служба Windows OpenSSH при необходимости будет переведена на эту сборку."
+                                                   TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" />
+                                        <CheckBox x:Name="SshMaintenanceConfirmCheck"
+                                                  Content="Разрешаю обновление SSH; соединения могут прерваться, альтернативный доступ сохранён."
+                                                  Checked="SshMaintenanceConfirm_Changed" Unchecked="SshMaintenanceConfirm_Changed" />
+                                        <Button x:Name="SshMaintenanceButton" Content="Переустановить / обновить SSH"
+                                                Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
+                                                Margin="0,12,0,0" IsEnabled="False" Click="SshMaintenance_Click" />
+                                        <TextBlock x:Name="SshPortStatusText" Text="Текущий порт SSH будет определён автоматически."
+                                                   TextWrapping="Wrap" FontSize="12" Margin="0,16,0,0" />
+                                        <Button x:Name="SshPortChangeButton" Content="Сменить порт SSH-сервера..."
+                                                Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                                                Margin="0,8,0,0" Click="SshPortChange_Click" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="InstalledServerPanel" Visibility="Collapsed"
+                                        Background="#FFF4F1" BorderBrush="#E0A29A"
+                                        BorderThickness="1" CornerRadius="11" Padding="16"
+                                        Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <TextBlock Text="Установка FSRDP уже обнаружена"
+                                                   Foreground="#9D302D" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock x:Name="InstalledServerDetails"
+                                                   Foreground="#6F5550" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,5,0,7" />
+                                        <TextBlock Text="Перед удалением мастер предложит восстановить исходное состояние, сохранить рабочий SSH-профиль или принудительно удалить также OpenSSH Server."
+                                                   Foreground="#6F5550" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,0,0,11" />
+                                        <Button Content="Параметры удаления..."
+                                                Style="{StaticResource DangerButton}"
+                                                HorizontalAlignment="Left" MinWidth="205"
+                                                Click="RemoveOpenSsh_Click" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="ExistingOpenSshPanel" Visibility="Collapsed"
+                                        Background="#FFF8E8" BorderBrush="#E3B75B"
+                                        BorderThickness="1" CornerRadius="11" Padding="16"
+                                        Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <TextBlock Text="Обнаружен существующий OpenSSH"
+                                                   Foreground="#8A5A00" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock x:Name="ExistingOpenSshDetails"
+                                                   Foreground="#765514" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,5,0,11" />
+                                        <Button x:Name="ExternalPanelRemovalButton" Content="Параметры удаления панели…"
+                                                Style="{StaticResource DangerButton}" HorizontalAlignment="Left"
+                                                Margin="0,0,0,10" Click="RemoveOpenSsh_Click" />
+                                        <CheckBox x:Name="ResetExistingOpenSshCheck"
+                                                  Content="Полностью удалить найденный OpenSSH Server, его службу, конфигурацию и host keys"
+                                                  Foreground="{StaticResource Ink}" Margin="0,5,0,0" />
+                                        <CheckBox x:Name="ResetDisconnectConfirmCheck"
+                                                  Content="Понимаю, что текущие SSH-подключения будут разорваны"
+                                                  Foreground="#9D302D" Margin="0,8,0,0" />
+                                        <TextBlock Text="Перед удалением конфигурация и ключи сохраняются в защищённой резервной копии. Существующие учётные записи Windows не удаляются. После очистки перезагрузите Windows и отдельно запустите чистое развёртывание."
+                                                   Foreground="#80635C" FontSize="11"
+                                                   TextWrapping="Wrap" Margin="0,9,0,0" />
+                                        <Button Content="Удалить OpenSSH Server..."
+                                                Style="{StaticResource DangerButton}"
+                                                HorizontalAlignment="Left" MinWidth="245"
+                                                Margin="0,12,0,0"
+                                                Click="RemoveExistingOpenSsh_Click" />
+                                    </StackPanel>
+                                </Border>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="150" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Имя сервера" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="DisplayNameInput" Text="" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="SSH-порт" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="SshPortInput" Text="22" MaxLength="5" />
+                                    </StackPanel>
+                                </Grid>
+                                <Border x:Name="DeploymentPortStatusPanel" Visibility="Collapsed"
+                                        Background="#F5FAFC" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                        CornerRadius="9" Padding="12" Margin="0,8,0,0">
+                                    <TextBlock x:Name="DeploymentPortStatusText" FontSize="12"
+                                               Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
+                                </Border>
+                                <StackPanel x:Name="NewUserRolePanel" Visibility="Collapsed" Margin="0,16,0,0">
+                                    <TextBlock x:Name="NewUserRoleLabel" Text="Права нового пользователя" Style="{StaticResource FieldLabel}" />
+                                    <ComboBox x:Name="NewUserRoleSelector" Style="{StaticResource RoundedUserSelector}" SelectedIndex="0">
+                                        <ComboBoxItem x:Name="StandardUserRoleItem" Content="Обычный пользователь" />
+                                        <ComboBoxItem x:Name="AdministratorRoleItem" Content="Администратор" />
+                                    </ComboBox>
+                                    <TextBlock x:Name="NewUserRoleHint" Foreground="{StaticResource Muted}"
+                                               FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                </StackPanel>
+                                <StackPanel x:Name="UserSelectionPanel" Margin="0,16,0,0">
+                                    <TextBlock x:Name="UserSelectionLabel" Text="Пользователь первоначального доступа" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="UserNameInput" Text="fsrdp-user" Visibility="Collapsed" />
+                                    <ComboBox x:Name="ExistingUserSelector" Style="{StaticResource RoundedUserSelector}"
+                                              SelectionChanged="ExistingUserSelector_SelectionChanged" />
+                                    <TextBlock x:Name="ExistingUserHintText" Foreground="{StaticResource Muted}"
+                                               FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                </StackPanel>
+                                <Border x:Name="AdministratorCopyPanel" Visibility="Collapsed"
+                                        Background="#EEF7F2" BorderBrush="#B8DCCB" BorderThickness="1"
+                                        CornerRadius="9" Padding="13" Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <CheckBox x:Name="AdministratorCopyCheck" IsChecked="False">
+                                            <TextBlock x:Name="AdministratorCopyLabel" TextWrapping="Wrap"
+                                                       Text="Сохранить копию комплекта в хранилище администратора"/>
+                                        </CheckBox>
+                                        <TextBlock x:Name="AdministratorCopyHint" Margin="22,7,0,0"
+                                                   TextWrapping="Wrap" Foreground="#527064" FontSize="12"
+                                                   Text="Тот же ZIP и ключ, без второго выпуска. После получения клиентом копия администратора останется для повторной отправки."/>
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel x:Name="PasswordEntryPanel" Visibility="Collapsed" Margin="0,15,0,0">
+                                    <TextBlock x:Name="PasswordLabel" Text="Пароль" Style="{StaticResource FieldLabel}" />
+                                    <PasswordBox x:Name="PasswordInput" />
+                                </StackPanel>
+                                <StackPanel x:Name="PasswordConfirmPanel" Visibility="Collapsed" Margin="0,15,0,0">
+                                    <TextBlock Text="Повторите пароль" Style="{StaticResource FieldLabel}" />
+                                    <PasswordBox x:Name="PasswordConfirmInput" />
+                                </StackPanel>
+                                <Border Background="#EEF7F2" BorderBrush="#B8DCCB"
+                                        BorderThickness="1" CornerRadius="9" Padding="13"
+                                        Margin="0,16,0,0">
+                                    <TextBlock x:Name="PasswordHintText"
+                                               Text="Пароль нужен для первого подключения из FSRDP. Он не сохраняется мастером и не записывается в журнал."
+                                               Foreground="#527064" FontSize="12" TextWrapping="Wrap" />
+                                </Border>
+                                <ContentControl x:Name="DeploymentDeliveryPanel" Margin="0,16,0,0" Visibility="Collapsed"/>
+                                <local:KeyPassphraseFields x:Name="KeyPassphraseEditor" Margin="0,16,0,0"/>
+                                <Border x:Name="ExistingUserActionsPanel" Visibility="Collapsed"
+                                        Background="#F5FAFC" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="9" Padding="13"
+                                        Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Доступ и учётная запись" FontWeight="Bold" />
+                                        <TextBlock x:Name="ExistingUserActionsStatus"
+                                                   Foreground="{StaticResource Muted}" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,5,0,10" />
+                                        <WrapPanel>
+                                            <Button x:Name="RevokeUserAccessButton"
+                                                    IsEnabled="False"
+                                                    Content="Отозвать FSRDP-доступ"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    MinWidth="190" MinHeight="40" Padding="16,8"
+                                                    Margin="0,0,10,0"
+                                                    Click="RevokeUserAccess_Click" />
+                                            <Button x:Name="DeleteManagedUserButton"
+                                                    IsEnabled="False"
+                                                    Content="Удалить пользователя..."
+                                                    Style="{StaticResource DangerButton}"
+                                                    MinWidth="220" MinHeight="40" Padding="16,8"
+                                                    Click="DeleteManagedUser_Click" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PlanPanel" Visibility="Collapsed">
+                                <Border Background="#F5FAFC" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="11" Padding="17">
+                                    <StackPanel>
+                                        <TextBlock x:Name="PlanTitle" Text=""
+                                                   FontSize="20" FontWeight="Bold" />
+                                        <TextBlock x:Name="PlanAccount" FontSize="13"
+                                                   Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <CheckBox x:Name="SnapshotCheck"
+                                          Content="Резервная точка создана, альтернативный доступ к Windows сохранён"
+                                          FontFamily="Trebuchet MS" FontSize="13"
+                                          Foreground="{StaticResource Ink}" Margin="0,15,0,0" />
+                                <Border BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                        CornerRadius="10" Padding="15" Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="PlanPrivilegeText" Text="✓  Проверить права администратора" Margin="0,3" />
+                                        <TextBlock x:Name="PlanOpenSshActionText" Text="✓  Скачать и проверить официальный GitHub MSI" Margin="0,3" />
+                                        <TextBlock x:Name="PlanBackupText" Text="✓  Создать резервную копию sshd_config" Margin="0,3" />
+                                        <TextBlock x:Name="PlanPasswordText" Text="✓  Включить парольную авторизацию" Margin="0,3" />
+                                        <TextBlock x:Name="PlanTunnelsText" Text="✓  Разрешить SSH-туннели" Margin="0,3" />
+                                        <TextBlock x:Name="PlanUserText" Text="✓  Подготовить пользователя" Margin="0,3" />
+                                        <TextBlock x:Name="PlanFirewallText" Text="✓  Проверить Windows Firewall" Margin="0,3" />
+                                        <TextBlock x:Name="PlanServiceText" Text="✓  Запустить sshd автоматически" Margin="0,3" />
+                                        <TextBlock x:Name="PlanLocalCheckText" Text="✓  Проверить локальный SSH-порт" Margin="0,3" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel x:Name="ResultPanel" Visibility="Collapsed">
+                                <Border Background="#EFF8F3" BorderBrush="#AFD9C4"
+                                        BorderThickness="1" CornerRadius="14" Padding="20">
+                                    <StackPanel>
+                                        <TextBlock x:Name="ResultTitleText" Text="✓  OpenSSH Server готов"
+                                                   Foreground="{StaticResource Green}"
+                                                   FontSize="21" FontWeight="Bold" />
+                                        <TextBlock x:Name="ResultSummaryText"
+                                                   Text="Локальная служба SSH готова. Теперь подключитесь к серверу из FSRDP по паролю."
+                                                   Foreground="#527064" FontSize="13"
+                                                   TextWrapping="Wrap" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#F5FAFC" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="11" Padding="17" Margin="0,16,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Text="Сервер" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultServer" Grid.Row="0" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="1" Text="Адреса" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultAddresses" Grid.Row="1" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="2" Text="Пользователь" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultUser" Grid.Row="2" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="3" Text="SSH-порт" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultPort" Grid.Row="3" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="4" Text="Host key" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultFingerprint" Grid.Row="4" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="5" Text="Ключ профиля" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultProfileFingerprint" Grid.Row="5" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="6" Text="Одноразовый ZIP" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultProfileTransfer" Grid.Row="6" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Row="7" Text="Резервная копия" FontWeight="Bold" Margin="0,4,12,4" />
+                                        <TextBlock x:Name="ResultBackup" Grid.Row="7" Grid.Column="1" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <WrapPanel Margin="0,15,0,0">
+                                    <Button Content="Сохранить профиль..." Margin="0,0,10,8"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Click="SaveProfile_Click" />
+                                    <Button x:Name="EmailProfileButton" Margin="0,0,10,8"
+                                            Style="{StaticResource SecondaryButton}" Click="EmailProfile_Click" />
+                                    <Button Content="Скопировать данные подключения" Margin="0,0,0,8"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Click="CopyConnection_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="EmailProfileHint" Margin="0,2,0,0" TextWrapping="Wrap"
+                                           Foreground="{StaticResource Muted}" Visibility="Collapsed" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border x:Name="NavigationFooter" Grid.Row="2" Background="#EAF2F5" BorderBrush="{StaticResource Line}"
+                BorderThickness="0,1,0,0" MinHeight="78">
+            <Grid Margin="22,12">
+                <Button x:Name="BackButton" Content="Назад"
+                        Style="{StaticResource SecondaryButton}"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Click="Back_Click" />
+                <Button x:Name="NextButton" Content="Продолжить"
+                        Style="{StaticResource PrimaryButton}"
+                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                        MinWidth="170" Click="Next_Click" />
+            </Grid>
+        </Border>
+    </Grid>
+
+    <Grid x:Name="StartupPanel">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="92" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#123B51" />
+                    <GradientStop Color="#176B91" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock Text="Fagomson SSH Server Manager" Margin="28,0"
+                       Foreground="White" FontSize="22" FontWeight="Bold"
+                       VerticalAlignment="Center" />
+        </Border>
+        <Border Grid.Row="1" Margin="32" Padding="28" MaxWidth="580"
+                VerticalAlignment="Center" Background="White"
+                BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="14">
+            <StackPanel>
+                <TextBlock x:Name="StartupTitleText" Text="Определяем состояние сервера..."
+                           FontSize="23" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock x:Name="StartupDetailsText" Margin="0,12,0,0"
+                           Foreground="{StaticResource Muted}" FontSize="14" TextWrapping="Wrap" />
+                <ProgressBar x:Name="StartupProgress" Margin="0,22,0,0" Height="6"
+                             IsIndeterminate="True" Foreground="{StaticResource Blue}"
+                             Background="{StaticResource Sky}" BorderThickness="0" />
+                <WrapPanel Margin="0,22,0,0">
+                    <Button x:Name="RetryStartupButton" Visibility="Collapsed" Margin="0,0,10,0"
+                            Style="{StaticResource PrimaryButton}" Click="RetryStartup_Click" />
+                    <Button x:Name="StartupCleanupButton" Margin="0,0,10,0"
+                            Style="{StaticResource SecondaryButton}" Click="StartupSettings_Click" />
+                    <Button x:Name="CloseStartupButton" Style="{StaticResource SecondaryButton}"
+                            Click="CloseStartup_Click" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+    </Grid>
+</Window>

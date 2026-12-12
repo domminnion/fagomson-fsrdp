@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.27.17</Version>
+    <Version Condition="'$(FSRDPSetupRevision)' != '' and '$(FSRDPSetupRevision)' != '0'">$(Version).$(FSRDPSetupRevision)</Version>
+  </PropertyGroup>
+</Project>

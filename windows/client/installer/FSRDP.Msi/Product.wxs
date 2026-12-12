@@ -1,0 +1,114 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package
+    Name="Fagomson Secure RDP Client"
+    Manufacturer="Fagomson"
+    Version="$(var.ProductVersion)"
+    Language="1049"
+    Codepage="1251"
+    Scope="perUser"
+    InstallerVersion="500"
+    UpgradeCode="C261C54D-524E-4F4D-8D27-10631FBDFB5D">
+
+    <SummaryInformation Description="Secure RDP, SSH terminal and SFTP client" />
+    <MajorUpgrade
+      Schedule="afterInstallInitialize"
+      AllowSameVersionUpgrades="yes"
+      DowngradeErrorMessage="Уже установлена более новая версия FSRDP." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="ApplicationIcon" SourceFile="$(var.AssetsDir)\FSRDP.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ApplicationIcon" />
+    <Property Id="DELETEUSERDATA" Secure="yes" />
+    <Property Id="FSRDPSETUPUI" Secure="yes" />
+    <Property Id="FSRDP_DATA_FOLDER">
+      <RegistrySearch
+        Id="InstalledDataFolderSearch"
+        Root="HKCU"
+        Key="Software\Fagomson\FSRDP"
+        Name="DataFolder"
+        Type="raw" />
+    </Property>
+
+    <Feature Id="MainFeature" Title="FSRDP" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+
+    <Binary Id="ClientMaintenance" SourceFile="$(var.MaintenanceCA)" />
+    <CustomAction
+      Id="CloseRunningClient"
+      BinaryRef="ClientMaintenance"
+      DllEntry="CloseRunningClient"
+      Execute="immediate"
+      Impersonate="yes"
+      Return="check" />
+    <CustomAction
+      Id="CleanupDesktopShortcuts"
+      FileRef="ApplicationExe"
+      ExeCommand="--cleanup-desktop-shortcuts"
+      Execute="immediate"
+      Impersonate="yes"
+      Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom
+        Action="CloseRunningClient"
+        Before="InstallValidate"
+        Condition="NOT UPGRADINGPRODUCTCODE" />
+      <Custom
+        Action="CleanupDesktopShortcuts"
+        Before="RemoveFiles"
+        Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="PerUserProgramFilesFolder">
+      <Directory Id="INSTALLFOLDER" Name="FSRDP" />
+      <Component Id="PerUserProgramsFolderCleanup" Guid="6F9458B5-D11B-4B20-A40E-886962433A85">
+        <RemoveFolder Id="RemovePerUserProgramsFolderIfEmpty" Directory="PerUserProgramFilesFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Fagomson\FSRDP" Name="PerUserProgramsFolder" Type="string" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="FSRDP" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="ApplicationFiles" Guid="CA2B3D5E-6F62-4AC0-831E-F12F2AEE6299">
+        <util:RemoveFolderEx Id="RemoveUserDataFolder" On="uninstall" Property="FSRDP_DATA_FOLDER"
+                            Condition="DELETEUSERDATA = 1 AND NOT UPGRADINGPRODUCTCODE" />
+        <File Id="ApplicationExe" Source="$(var.AppSourceDir)\FSRDP.exe" Checksum="yes">
+          <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="FSRDP" Description="Fagomson Secure RDP Client" WorkingDirectory="INSTALLFOLDER" Icon="ApplicationIcon" Advertise="no" />
+          <Shortcut Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Name="FSRDP" Description="Fagomson Secure RDP Client" WorkingDirectory="INSTALLFOLDER" Icon="ApplicationIcon" Advertise="no" />
+          <Shortcut Id="StartMenuUninstallShortcut" Directory="ApplicationProgramsFolder" Name="Удалить FSRDP" Description="Удаление FSRDP и, по выбору, пользовательских профилей" Arguments="--uninstall" WorkingDirectory="INSTALLFOLDER" Icon="ApplicationIcon" Advertise="no" />
+        </File>
+        <File Id="ApplicationConfig" Source="$(var.AppSourceDir)\FSRDP.exe.config" />
+        <File Id="PortableReadme" Source="$(var.DocsDir)\PORTABLE-README.txt" />
+        <File Id="Readme" Source="$(var.DocsDir)\README.md" />
+        <File Id="InstallerReadme" Name="INSTALLER-README.md" Source="$(var.DocsDir)\installer\README.md" />
+        <File Id="ThirdPartyNotices" Source="$(var.DocsDir)\THIRD-PARTY-NOTICES.txt" />
+        <RemoveFolder Id="RemoveInstallFolderIfEmpty" Directory="INSTALLFOLDER" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Fagomson\FSRDP" Name="DataFolder" Type="string" Value="[INSTALLFOLDER]Data" />
+        <RegistryValue Root="HKCU" Key="Software\Fagomson\FSRDP" Name="ApplicationFilesVersion" Type="string" Value="$(var.ProductVersion)" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CommandLineFiles" Guid="7C2010AC-72CE-4443-BCE0-F0609391930F">
+        <File Id="CommandLineExe" Source="$(var.AppSourceDir)\FSRDP.Cli.exe" Checksum="yes" />
+        <File Id="CommandLineConfig" Source="$(var.AppSourceDir)\FSRDP.Cli.exe.config" />
+        <File Id="CommandLineReadme" Source="$(var.DocsDir)\CLI-README.md" />
+        <File Id="CommandLineQuickstart" Source="$(var.DocsDir)\CLI-QUICKSTART.md" />
+        <RegistryValue Root="HKCU" Key="Software\Fagomson\FSRDP" Name="CommandLineFilesVersion"
+                       Type="string" Value="$(var.ProductVersion)" KeyPath="yes" />
+      </Component>
+
+      <Component Id="StartMenuFolderComponent" Directory="ApplicationProgramsFolder" Guid="79C7365C-EB44-42F0-94C4-E58833B9A14A">
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Fagomson\FSRDP" Name="InstalledVersion" Type="string" Value="$(var.ProductVersion)" KeyPath="yes" />
+      </Component>
+      <ComponentRef Id="PerUserProgramsFolderCleanup" />
+    </ComponentGroup>
+  </Fragment>
+</Wix>

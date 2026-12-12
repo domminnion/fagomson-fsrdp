@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Theme xmlns="http://wixtoolset.org/schemas/thmutil/2010">
+  <Window Width="510" Height="284" HexStyle="100a0000" FontId="0">#(loc.Caption)</Window>
+  <Font Id="0" Height="-13" Weight="500" Foreground="202020" Background="FFFFFF">Segoe UI</Font>
+  <Font Id="1" Height="-19" Weight="600" Foreground="174A66">Segoe UI</Font>
+  <Font Id="2" Height="-19" Weight="600" Foreground="174A66">Segoe UI</Font>
+  <Font Id="3" Height="-13" Weight="500" Foreground="202020" Background="FFFFFF">Segoe UI</Font>
+  <Font Id="4" Height="-12" Weight="500" Foreground="666666" Background="FFFFFF">Segoe UI</Font>
+  <Image X="16" Y="14" Width="48" Height="48" ImageFile="logo.png" Visible="yes" />
+  <Text X="76" Y="15" Width="-16" Height="26" FontId="1" Visible="yes" DisablePrefix="yes">#(loc.Title)</Text>
+  <Text X="76" Y="42" Width="-16" Height="20" FontId="3" Visible="yes" DisablePrefix="yes">#(loc.ReleaseLabel)</Text>
+  <Page Name="Help">
+    <Text X="16" Y="80" Width="-16" Height="28" FontId="2" DisablePrefix="yes">#(loc.HelpHeader)</Text>
+    <Text X="16" Y="110" Width="-16" Height="-48" FontId="4" DisablePrefix="yes">#(loc.HelpText)</Text>
+    <Button Name="HelpCancelButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.HelpCloseButton)</Button>
+  </Page>
+  <Page Name="Install">
+    <Text X="16" Y="82" Width="-16" Height="26" FontId="2" DisablePrefix="yes">#(loc.InstallHeader)</Text>
+    <Text X="16" Y="112" Width="-16" Height="78" FontId="3" DisablePrefix="yes">#(loc.InstallMessage)</Text>
+    <Hypertext Name="EulaHyperlink" X="16" Y="118" Width="-16" Height="34" TabStop="yes" FontId="3" HideWhenDisabled="yes">#(loc.InstallLicenseLinkText)</Hypertext>
+    <Checkbox Name="EulaAcceptCheckbox" X="16" Y="156" Width="300" Height="18" TabStop="yes" FontId="3" HideWhenDisabled="yes">#(loc.InstallAcceptCheckbox)</Checkbox>
+    <Button Name="OptionsButton" X="-204" Y="-14" Width="92" Height="28" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.InstallOptionsButton)</Button>
+    <Button Name="InstallButton" X="-110" Y="-14" Width="166" Height="28" TabStop="yes" FontId="0">#(loc.InstallInstallButton)</Button>
+    <Button Name="WelcomeCancelButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.InstallCloseButton)</Button>
+  </Page>
+  <Page Name="Options">
+    <Text X="16" Y="80" Width="-16" Height="28" FontId="2" DisablePrefix="yes">#(loc.OptionsHeader)</Text>
+    <Text X="16" Y="112" Width="-16" Height="17" FontId="3" DisablePrefix="yes">#(loc.OptionsLocationLabel)</Text>
+    <Editbox Name="FolderEditbox" X="16" Y="134" Width="-110" Height="23" TabStop="yes" FontId="3" FileSystemAutoComplete="yes" />
+    <Button Name="BrowseButton" X="-16" Y="132" Width="88" Height="28" TabStop="yes" FontId="3">#(loc.OptionsBrowseButton)</Button>
+    <Button Name="OptionsOkButton" X="-110" Y="-14" Width="94" Height="28" TabStop="yes" FontId="0">#(loc.OptionsOkButton)</Button>
+    <Button Name="OptionsCancelButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.OptionsCancelButton)</Button>
+  </Page>
+  <Page Name="FilesInUse">
+    <Text X="16" Y="80" Width="-16" Height="28" FontId="2" DisablePrefix="yes">#(loc.FilesInUseHeader)</Text>
+    <Text X="16" Y="110" Width="-16" Height="32" FontId="3" DisablePrefix="yes">#(loc.FilesInUseLabel)</Text>
+    <Text Name="FilesInUseText" X="16" Y="142" Width="-16" Height="36" FontId="3" DisablePrefix="yes" />
+    <Button Name="FilesInUseCloseRadioButton" X="16" Y="180" Width="240" Height="20" TabStop="yes" FontId="0" HideWhenDisabled="yes" HexStyle="0x000009">#(loc.FilesInUseCloseRadioButton)</Button>
+    <Button Name="FilesInUseDontCloseRadioButton" X="16" Y="204" Width="240" Height="20" TabStop="yes" FontId="0" HideWhenDisabled="yes" HexStyle="0x000009">#(loc.FilesInUseDontCloseRadioButton)</Button>
+    <Button Name="FilesInUseOkButton" X="-110" Y="-14" Width="94" Height="28" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.FilesInUseOkButton)</Button>
+    <Button Name="FilesInUseCancelButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.FilesInUseCancelButton)</Button>
+  </Page>
+  <Page Name="Progress">
+    <Text X="16" Y="80" Width="-16" Height="28" FontId="2" DisablePrefix="yes">#(loc.ProgressHeader)</Text>
+    <Text X="16" Y="116" Width="78" Height="18" FontId="3" DisablePrefix="yes">#(loc.ProgressLabel)</Text>
+    <Text Name="OverallProgressPackageText" X="98" Y="116" Width="-16" Height="18" FontId="3" DisablePrefix="yes">#(loc.OverallProgressPackageText)</Text>
+    <Progressbar Name="OverallCalculatedProgressbar" X="16" Y="142" Width="-16" Height="14" />
+    <Button Name="ProgressCancelButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.ProgressCancelButton)</Button>
+  </Page>
+  <Page Name="Modify">
+    <Text X="16" Y="80" Width="-16" Height="28" FontId="2" DisablePrefix="yes">#(loc.ModifyHeader)</Text>
+    <Text X="16" Y="110" Width="-16" Height="48" FontId="3" DisablePrefix="yes">#(loc.ModifyMessage)</Text>
+    <Checkbox Name="DeleteUserData" X="16" Y="164" Width="-16" Height="20" TabStop="yes" FontId="3">#(loc.DeleteUserDataCheckbox)</Checkbox>
+    <Button Name="RepairButton" X="-204" Y="-14" Width="108" Height="28" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.ModifyRepairButton)</Button>
+    <Button Name="UninstallButton" X="-110" Y="-14" Width="94" Height="28" TabStop="yes" FontId="0">#(loc.ModifyUninstallButton)</Button>
+    <Button Name="ModifyCancelButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.ModifyCloseButton)</Button>
+  </Page>
+  <Page Name="Success">
+    <Text Name="SuccessHeader" X="16" Y="82" Width="-16" Height="30" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.SuccessHeader)</Text>
+    <Text Name="SuccessInstallHeader" X="16" Y="82" Width="-16" Height="30" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.SuccessInstallHeader)</Text>
+    <Text Name="SuccessRepairHeader" X="16" Y="82" Width="-16" Height="30" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.SuccessRepairHeader)</Text>
+    <Text Name="SuccessUninstallHeader" X="16" Y="82" Width="-16" Height="30" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.SuccessUninstallHeader)</Text>
+    <Button Name="LaunchButton" X="-110" Y="-14" Width="94" Height="28" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.SuccessLaunchButton)</Button>
+    <Text Name="SuccessRestartText" X="16" Y="122" Width="-16" Height="36" FontId="3" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.SuccessRestartText)</Text>
+    <Button Name="SuccessRestartButton" X="-110" Y="-14" Width="94" Height="28" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.SuccessRestartButton)</Button>
+    <Button Name="SuccessCancelButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.SuccessCloseButton)</Button>
+  </Page>
+  <Page Name="Failure">
+    <Text Name="FailureHeader" X="16" Y="80" Width="-16" Height="28" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.FailureHeader)</Text>
+    <Text Name="FailureInstallHeader" X="16" Y="80" Width="-16" Height="28" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.FailureInstallHeader)</Text>
+    <Text Name="FailureUninstallHeader" X="16" Y="80" Width="-16" Height="28" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.FailureUninstallHeader)</Text>
+    <Text Name="FailureRepairHeader" X="16" Y="80" Width="-16" Height="28" FontId="2" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.FailureRepairHeader)</Text>
+    <Hypertext Name="FailureLogFileLink" X="16" Y="112" Width="-16" Height="38" FontId="3" TabStop="yes" HideWhenDisabled="yes">#(loc.FailureHyperlinkLogText)</Hypertext>
+    <Hypertext Name="FailureMessageText" X="16" Y="150" Width="-16" Height="30" FontId="4" TabStop="yes" HideWhenDisabled="yes" />
+    <Text Name="FailureRestartText" X="16" Y="150" Width="-16" Height="30" FontId="3" HideWhenDisabled="yes" DisablePrefix="yes">#(loc.FailureRestartText)</Text>
+    <Button Name="FailureRestartButton" X="-110" Y="-14" Width="94" Height="28" TabStop="yes" FontId="0" HideWhenDisabled="yes">#(loc.FailureRestartButton)</Button>
+    <Button Name="FailureCloseButton" X="-16" Y="-14" Width="88" Height="28" TabStop="yes" FontId="0">#(loc.FailureCloseButton)</Button>
+  </Page>
+</Theme>

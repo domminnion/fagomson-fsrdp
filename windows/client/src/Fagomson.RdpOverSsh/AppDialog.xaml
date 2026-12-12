@@ -1,0 +1,42 @@
+<Window x:Class="Fagomson.RdpOverSsh.AppDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="610" MinHeight="235" MaxHeight="650" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="White" FontSize="15">
+  <Grid Background="White">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <Border Grid.Row="0" Padding="18,13">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#0B376A" Offset="0"/>
+            <GradientStop Color="#1164A8" Offset="0.68"/>
+            <GradientStop Color="#2B86C5" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="48"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Border x:Name="IconBorder" Width="36" Height="36" CornerRadius="18" HorizontalAlignment="Left" VerticalAlignment="Center" BorderBrush="#66FFFFFF" BorderThickness="1">
+            <TextBlock x:Name="IconText" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="HeadingText" Grid.Column="1" FontSize="20" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        </Grid>
+      </Border>
+
+      <ScrollViewer Grid.Row="1" Margin="22,22,22,0" MaxHeight="350" VerticalScrollBarVisibility="Auto">
+        <TextBlock x:Name="MessageText" FontSize="15" LineHeight="22" Foreground="#304356" TextWrapping="Wrap"/>
+      </ScrollViewer>
+
+      <Border Grid.Row="2" Margin="0,20,0,0" Padding="18,13" Background="#F5F8FB" BorderBrush="#D5E1EC" BorderThickness="0,1,0,0">
+        <StackPanel x:Name="ButtonPanel" Orientation="Horizontal" HorizontalAlignment="Right"/>
+      </Border>
+  </Grid>
+</Window>

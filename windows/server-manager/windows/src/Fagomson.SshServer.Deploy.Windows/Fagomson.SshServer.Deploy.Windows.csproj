@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\ManagerVersion.props" />
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\shared\src\Fagomson.SshServer.Deploy.Core\Fagomson.SshServer.Deploy.Core.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\FagomsonServerDeploy-A.ico</ApplicationIcon>
+    <AssemblyName>Fagomson.SSH.Server.Deploy</AssemblyName>
+    <Product>Fagomson SSH Server Manager</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Assets\FagomsonServerDeploy-A.ico" />
+    <None Remove="Assets\FagomsonServerDeploy-A.png" />
+    <Resource Include="Assets\FagomsonServerDeploy-A.ico" />
+    <Resource Include="Assets\FagomsonServerDeploy-A.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.18.0" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\docs\WINDOWS-MANAGER-GUIDE.md" LogicalName="Fagomson.Manager.Guide.ru.md" WithCulture="false" />
+    <EmbeddedResource Include="..\..\..\docs\WINDOWS-MANAGER-GUIDE.en.md" LogicalName="Fagomson.Manager.Guide.en.md" WithCulture="false" />
+  </ItemGroup>
+</Project>

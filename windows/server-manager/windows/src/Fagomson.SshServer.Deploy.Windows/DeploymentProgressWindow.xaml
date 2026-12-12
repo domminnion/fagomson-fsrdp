@@ -1,0 +1,52 @@
+<Window x:Class="Fagomson.SshServer.Deploy.Windows.DeploymentProgressWindow"
+        Icon="Assets/FagomsonServerDeploy-A.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Развёртывание OpenSSH"
+        Width="760" Height="570" MinWidth="680" MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        Background="#F2F7F9"
+        FontFamily="Trebuchet MS">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="84" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="72" />
+        </Grid.RowDefinitions>
+        <Border Background="{StaticResource Navy}">
+            <StackPanel VerticalAlignment="Center" Margin="26,0">
+                <TextBlock x:Name="HeaderTitle" Text="Развёртывание OpenSSH Server" Foreground="White"
+                           FontSize="22" FontWeight="Bold" />
+                <TextBlock x:Name="HeaderSubtitle" Text="Не закрывайте окно и не выключайте компьютер."
+                           Foreground="#D8EEF7" FontSize="12" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="1" Margin="24,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="StatusText" Text="Подготовка..."
+                       FontSize="18" FontWeight="Bold" />
+            <ProgressBar x:Name="ProgressBar" Grid.Row="1"
+                         Height="13" Minimum="0" Maximum="100"
+                         Margin="0,12,0,16" />
+            <Border Grid.Row="2" Background="#102A39" CornerRadius="10" Padding="12">
+                <TextBox x:Name="LogBox" IsReadOnly="True"
+                         Background="Transparent" BorderThickness="0"
+                         Foreground="#D8EEF7" FontFamily="Consolas"
+                         FontSize="12" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" />
+            </Border>
+        </Grid>
+        <Border Grid.Row="2" Background="#EAF2F5" BorderBrush="{StaticResource Line}"
+                BorderThickness="0,1,0,0">
+            <Button x:Name="CloseButton" Content="Подождите..."
+                    IsEnabled="False" HorizontalAlignment="Right"
+                    VerticalAlignment="Center" Margin="0,0,24,0"
+                    MinWidth="140" Style="{StaticResource PrimaryButton}"
+                    Click="CloseButton_Click" />
+        </Border>
+    </Grid>
+</Window>

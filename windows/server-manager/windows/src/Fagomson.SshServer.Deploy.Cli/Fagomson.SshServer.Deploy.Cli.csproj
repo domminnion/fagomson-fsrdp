@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\ManagerVersion.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Fagomson.SSH.Server.Manager.Cli</AssemblyName>
+    <Product>Fagomson SSH Server Manager CLI</Product>
+    <ApplicationIcon>..\Fagomson.SshServer.Deploy.Windows\Assets\FagomsonServerDeploy-A.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Fagomson.SshServer.Deploy.Windows\Fagomson.SshServer.Deploy.Windows.csproj" />
+  </ItemGroup>
+</Project>

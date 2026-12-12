@@ -1,0 +1,364 @@
+<Window x:Class="Fagomson.SshServer.Deploy.Windows.MainWindow"
+        Icon="Assets/FagomsonServerDeploy-A.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fagomson SSH Server Manager"
+        Width="1160" Height="740" MinWidth="1000" MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="#F2F7F9"
+        FontFamily="Trebuchet MS">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="92" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="78" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#123B51" />
+                    <GradientStop Color="#176B91" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid Margin="28,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Fagomson SSH Server Manager" Foreground="White" FontSize="25" FontWeight="Bold" />
+                    <TextBlock Text="Подготовка Windows и Linux для подключения FSRDP"
+                               Foreground="#D8EEF7" FontSize="13" Margin="0,4,0,0" />
+                </StackPanel>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Background="#FFF2CF" BorderBrush="#E5B24B" BorderThickness="1"
+                        CornerRadius="14" Padding="14,7">
+                    <TextBlock Text="ПРОТОТИП • БЕЗ ИЗМЕНЕНИЙ СИСТЕМЫ"
+                               Foreground="#865A08" FontSize="11" FontWeight="Bold" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="22,20,22,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="245" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                    CornerRadius="14" Padding="17">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="ЭТАПЫ МАСТЕРА" Foreground="{StaticResource Blue}"
+                                   FontSize="12" FontWeight="Bold" />
+                        <TextBlock Text="От чистой машины до подключения"
+                                   Foreground="{StaticResource Muted}" FontSize="12"
+                                   TextWrapping="Wrap" Margin="0,5,0,12" />
+                    </StackPanel>
+                    <ListBox x:Name="StepsList" Grid.Row="1" BorderThickness="0"
+                             Background="Transparent" IsHitTestVisible="False">
+                        <ListBox.Resources>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                                <Setter Property="FontFamily" Value="Trebuchet MS" />
+                                <Setter Property="FontSize" Value="14" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                                <Setter Property="Padding" Value="12,10" />
+                                <Setter Property="Margin" Value="0,2" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Item" Background="{TemplateBinding Background}"
+                                                    CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Item" Property="Background" Value="{StaticResource Sky}" />
+                                                    <Setter Property="Foreground" Value="{StaticResource Navy}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.Resources>
+                        <ListBoxItem Content="1   Сценарий" />
+                        <ListBoxItem Content="2   Платформа" />
+                        <ListBoxItem Content="3   Доступ" />
+                        <ListBoxItem Content="4   Авторизация" />
+                        <ListBoxItem Content="5   План" />
+                        <ListBoxItem Content="6   Результат" />
+                    </ListBox>
+                    <Border Grid.Row="2" Background="#EEF7F2" BorderBrush="#B8DCCB"
+                            BorderThickness="1" CornerRadius="9" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="Безопасный режим" Foreground="{StaticResource Green}"
+                                       FontSize="13" FontWeight="Bold" />
+                            <TextBlock Text="Этот выпуск ничего не устанавливает."
+                                       Foreground="#527064" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource Line}"
+                    BorderThickness="1" CornerRadius="14" Padding="27">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="StepEyebrow" Text="ШАГ 1 ИЗ 6"
+                               Foreground="{StaticResource Blue}" FontSize="12" FontWeight="Bold" />
+                    <StackPanel Grid.Row="1" Margin="0,6,0,18">
+                        <TextBlock x:Name="StepTitle" Text="Что требуется подготовить?"
+                                   FontSize="26" FontWeight="Bold" />
+                        <TextBlock x:Name="StepDescription"
+                                   Foreground="{StaticResource Muted}" FontSize="14"
+                                   TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <StackPanel x:Name="ScenarioPanel">
+                                <UniformGrid Columns="2">
+                                    <RadioButton x:Name="LocalTargetRadio" GroupName="Target"
+                                                 IsChecked="True" Style="{StaticResource ChoiceCard}"
+                                                 Checked="TargetChoice_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Этот компьютер" FontSize="17" FontWeight="Bold" />
+                                            <TextBlock Text="Локальная Windows через консоль или RDP. Имя сервера определяется по имени компьютера."
+                                                       Foreground="{StaticResource Muted}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="RemoteTargetRadio" GroupName="Target"
+                                                 Style="{StaticResource ChoiceCard}"
+                                                 Checked="TargetChoice_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Удалённый сервер" FontSize="17" FontWeight="Bold" />
+                                            <TextBlock Text="Windows или Linux с уже доступным первоначальным входом."
+                                                       Foreground="{StaticResource Muted}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+                                <Border Background="#F5FAFC" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,18,0,0">
+                                    <TextBlock Text="Этот компьютер → Windows → SSH 22 → пароль → FSRDP устанавливает ключ → проверка входа по ключу."
+                                               FontSize="13" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PlatformPanel" Visibility="Collapsed">
+                                <UniformGrid Columns="3">
+                                    <RadioButton x:Name="WindowsPlatformRadio" GroupName="Platform"
+                                                 IsChecked="True" Style="{StaticResource ChoiceCard}">
+                                        <StackPanel>
+                                            <TextBlock Text="Windows" FontSize="17" FontWeight="Bold" />
+                                            <TextBlock Text="Локальный графический мастер."
+                                                       Foreground="{StaticResource Muted}" FontSize="12" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="LinuxPlatformRadio" GroupName="Platform"
+                                                 Style="{StaticResource ChoiceCard}">
+                                        <StackPanel>
+                                            <TextBlock Text="Linux" FontSize="17" FontWeight="Bold" />
+                                            <TextBlock Text="Удалённый deploy через root/sudo."
+                                                       Foreground="{StaticResource Muted}" FontSize="12" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="AutoPlatformRadio" GroupName="Platform"
+                                                 Style="{StaticResource ChoiceCard}">
+                                        <StackPanel>
+                                            <TextBlock Text="Определить" FontSize="17" FontWeight="Bold" />
+                                            <TextBlock Text="Автоматическая проверка."
+                                                       Foreground="{StaticResource Muted}" FontSize="12" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+                                <Border x:Name="LocalPlatformHint" Background="#FFF8E8"
+                                        BorderBrush="#EACB83" BorderThickness="1"
+                                        CornerRadius="9" Padding="13" Margin="0,18,0,0">
+                                    <TextBlock Text="Для локального запуска платформа уже определена: Windows."
+                                               Foreground="#765514" FontSize="12" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel x:Name="AccessPanel" Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="170" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Имя сервера" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="DisplayNameInput" Text="" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="SSH-порт" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="PortInput" Text="22" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel x:Name="RemoteHostFields" Visibility="Collapsed" Margin="0,15,0,0">
+                                    <TextBlock Text="Адрес сервера" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="HostInput" />
+                                </StackPanel>
+                                <TextBlock Text="Учётная запись" Style="{StaticResource FieldLabel}" Margin="0,17,0,6" />
+                                <UniformGrid Columns="2">
+                                    <RadioButton x:Name="CreateAccountRadio" GroupName="Account"
+                                                 IsChecked="True" Style="{StaticResource ChoiceCard}">
+                                        <StackPanel>
+                                            <TextBlock Text="Создать отдельную" FontSize="15" FontWeight="Bold" />
+                                            <TextBlock Text="Предсказуемая учётная запись для SSH."
+                                                       Foreground="{StaticResource Muted}" FontSize="12" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ExistingAccountRadio" GroupName="Account"
+                                                 Style="{StaticResource ChoiceCard}">
+                                        <StackPanel>
+                                            <TextBlock Text="Использовать существующую" FontSize="15" FontWeight="Bold" />
+                                            <TextBlock Text="Если пароль Windows уже известен."
+                                                       Foreground="{StaticResource Muted}" FontSize="12" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+                                <Grid Margin="0,17,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Пользователь" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="UserNameInput" Text="fsrdp-admin" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Временный пароль" Style="{StaticResource FieldLabel}" />
+                                        <PasswordBox x:Name="PasswordInput" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Пароль не сохраняется в журнале или профиле."
+                                           Foreground="{StaticResource Muted}" FontSize="12" Margin="0,9,0,0" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="AuthenticationPanel" Visibility="Collapsed">
+                                <RadioButton x:Name="PasswordFirstRadio" GroupName="Auth"
+                                             IsChecked="True" Style="{StaticResource ChoiceCard}"
+                                             Checked="KeyMode_Changed" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Сначала вход по паролю" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock Text="После установки FSRDP подключится, установит публичный ключ и проверит отдельный сеанс."
+                                                   Foreground="{StaticResource Muted}" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="PublicKeyNowRadio" GroupName="Auth"
+                                             Style="{StaticResource ChoiceCard}"
+                                             Checked="KeyMode_Changed">
+                                    <StackPanel>
+                                        <TextBlock Text="Установить публичный ключ сразу" FontSize="17" FontWeight="Bold" />
+                                        <TextBlock Text="На сервер передаётся только файл .pub."
+                                                   Foreground="{StaticResource Muted}" FontSize="12" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <Grid x:Name="KeyPathGrid" IsEnabled="False" Margin="0,15,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="PublicKeyPathInput" IsReadOnly="True" />
+                                    <Button Grid.Column="2" Content="Выбрать .pub"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Click="BrowsePublicKey_Click" />
+                                </Grid>
+                                <CheckBox x:Name="KeepPasswordCheck" IsChecked="True"
+                                          Content="Оставить парольный вход до проверки ключа в FSRDP"
+                                          FontFamily="Trebuchet MS" FontSize="14"
+                                          Foreground="{StaticResource Ink}" Margin="0,18,0,0" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="PlanPanel" Visibility="Collapsed">
+                                <Border Background="#F5FAFC" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="12" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock x:Name="PlanServerName" Text=""
+                                                   FontSize="21" FontWeight="Bold" />
+                                        <TextBlock x:Name="PlanTargetText" FontSize="14"
+                                                   FontWeight="Bold" Margin="0,6,0,0" />
+                                        <TextBlock x:Name="PlanAccessText" Foreground="{StaticResource Muted}"
+                                                   FontSize="13" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                        CornerRadius="10" Padding="16" Margin="0,16,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="✓  Проверить Windows и права администратора" Margin="0,3" />
+                                        <TextBlock Text="✓  Создать резервную копию конфигурации" Margin="0,3" />
+                                        <TextBlock Text="✓  Установить и запустить OpenSSH Server" Margin="0,3" />
+                                        <TextBlock Text="✓  Подготовить парольную учётную запись" Margin="0,3" />
+                                        <TextBlock Text="✓  Открыть выбранный TCP-порт SSH в Windows Firewall" Margin="0,3" />
+                                        <TextBlock Text="✓  Проверить локальное подключение" Margin="0,3" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#FFF8E8" BorderBrush="#EACB83" BorderThickness="1"
+                                        CornerRadius="9" Padding="13" Margin="0,15,0,0">
+                                    <TextBlock x:Name="PlanNotice" Foreground="#765514"
+                                               FontSize="12" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel x:Name="ResultPanel" Visibility="Collapsed">
+                                <Border Background="#EFF8F3" BorderBrush="#AFD9C4"
+                                        BorderThickness="1" CornerRadius="14" Padding="22">
+                                    <StackPanel>
+                                        <TextBlock Text="✓  Сценарий мастера сформирован"
+                                                   Foreground="{StaticResource Green}"
+                                                   FontSize="21" FontWeight="Bold" />
+                                        <TextBlock Text="Это безопасный макет. OpenSSH, пользователи и firewall не изменялись."
+                                                   Foreground="#527064" FontSize="13"
+                                                   TextWrapping="Wrap" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#F5FAFC" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="11" Padding="17" Margin="0,17,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Следующий функциональный выпуск"
+                                                   FontSize="15" FontWeight="Bold" />
+                                        <TextBlock x:Name="ResultSummary" Foreground="{StaticResource Muted}"
+                                                   FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Button Content="Подключиться в FSRDP" IsEnabled="False"
+                                        Style="{StaticResource PrimaryButton}"
+                                        HorizontalAlignment="Left" Margin="0,17,0,0"
+                                        ToolTip="Станет доступно после настоящей установки." />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#EAF2F5" BorderBrush="{StaticResource Line}"
+                BorderThickness="0,1,0,0">
+            <Grid Margin="22,0">
+                <Button Content="Начать заново" Style="{StaticResource SecondaryButton}"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Click="Reset_Click" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="BackButton" Content="Назад" Style="{StaticResource SecondaryButton}"
+                            Margin="0,0,10,0" Click="Back_Click" />
+                    <Button x:Name="NextButton" Content="Продолжить" MinWidth="150"
+                            Style="{StaticResource PrimaryButton}" Click="Next_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,48 @@
+<UserControl x:Class="Fagomson.RdpOverSsh.Controls.TerminalCommandBar"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <UserControl.Resources>
+  <ResourceDictionary Source="TerminalCommandStyles.xaml"/>
+ </UserControl.Resources>
+ <Border Background="#F4F8FA" BorderBrush="#C8D6DE" BorderThickness="0,1,0,0" Padding="8,5">
+  <DockPanel LastChildFill="True">
+   <TextBlock x:Name="InputLabel" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,7,0" Foreground="#25485F"/>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Button x:Name="PasteButton" Style="{DynamicResource PrimaryButton}" Margin="6,0,0,0" Padding="8,3" Click="Paste_Click"/>
+    <Button x:Name="LibraryButton" Style="{DynamicResource NeutralButton}" Margin="4,0,0,0" Padding="8,3" Click="Library_Click"/>
+   </StackPanel>
+   <ComboBox x:Name="SuggestionPlatform" Style="{StaticResource CommandPlatformSelector}"
+             DockPanel.Dock="Right" Margin="5,0,0,0" MinWidth="84"
+             DropDownOpened="Platform_Opened" SelectionChanged="Platform_Changed"/>
+   <Button x:Name="EnterButton" DockPanel.Dock="Right" Content="Enter" IsEnabled="False"
+           Style="{DynamicResource NeutralButton}" Margin="5,0,0,0" Padding="10,3" Click="Enter_Click"
+           AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+   <Grid>
+    <TextBox x:Name="Editor" VerticalContentAlignment="Center" IsUndoEnabled="True" AcceptsTab="False" AcceptsReturn="False"
+             FontFamily="Consolas" PreviewKeyDown="Editor_KeyDown" TextChanged="Editor_Changed"/>
+    <TextBlock x:Name="Placeholder" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0"
+               Foreground="#526778" TextTrimming="CharacterEllipsis"/>
+    <Popup x:Name="Choices" Placement="Top" PlacementTarget="{Binding ElementName=Editor}" StaysOpen="False"
+           AllowsTransparency="True" PopupAnimation="None">
+     <Border Style="{StaticResource CommandListSurface}" Margin="0,0,0,3"
+             Width="{Binding ActualWidth, ElementName=Editor}" MinWidth="180">
+      <Grid>
+       <ListBox x:Name="Matches" MaxHeight="210" BorderThickness="0" Background="Transparent" Focusable="False"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonDown="Match_Click">
+        <ListBox.ItemContainerStyle>
+         <Style TargetType="ListBoxItem" BasedOn="{StaticResource CommandRow}"><Setter Property="Focusable" Value="False"/></Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate><DataTemplate>
+         <StackPanel>
+          <TextBlock Text="{Binding Command}" FontFamily="Consolas" Foreground="#143B55" TextTrimming="CharacterEllipsis" ToolTip="{Binding Command}"/>
+          <TextBlock Text="{Binding Hint}" Foreground="#4F6574" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Hint}"/>
+         </StackPanel>
+        </DataTemplate></ListBox.ItemTemplate>
+       </ListBox>
+       <TextBlock x:Name="EmptyMessage" Margin="7" Foreground="#526778" Visibility="Collapsed"/>
+      </Grid>
+     </Border>
+    </Popup>
+   </Grid>
+  </DockPanel>
+ </Border>
+</UserControl>
