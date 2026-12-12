@@ -13,21 +13,16 @@
   <a href="./README.en.md">English</a>
 </p>
 
-FSRDP объединяет клиент для удалённого доступа и панель для управления OpenSSH. В клиенте можно открыть рабочий стол по RDP через SSH-туннель, выполнить команды в терминале и передать файлы. Через панель администратор настраивает сервер и выдаёт пользователям комплекты SSH-ключей.
+FSRDP объединяет [Fagomson Secure RDP Client](./windows/client/README.md) для удалённого доступа и [Fagomson SSH Server Manager](./windows/server-manager/README.md) для управления OpenSSH. В клиенте можно открыть рабочий стол по RDP через SSH-туннель, выполнить команды в терминале и передать файлы. Через панель администратор настраивает сервер и выдаёт пользователям комплекты SSH-ключей.
 
 ## Windows
 
-| Компонент | Для чего нужен |
-| --- | --- |
-| **Fagomson Secure RDP Client** | Подключение по RDP напрямую или через SSH-туннель, управление профилями, SSH-терминал и файловый менеджер SFTP. |
-| **Fagomson SSH Server Manager** | Настройка OpenSSH, управление пользователями и выдача комплектов ключей для подключения из FSRDP. |
+| Страница проекта | Для чего нужен | Релиз Windows x64 |
+| --- | --- | --- |
+| [**Fagomson Secure RDP Client**](./windows/client/README.md) | RDP напрямую или через SSH-туннель, профили подключений, SSH-терминал и SFTP. | [0.27.17](https://github.com/domminnion/fagomson-fsrdp/releases/tag/client-v0.27.17) |
+| [**Fagomson SSH Server Manager**](./windows/server-manager/README.md) | Настройка OpenSSH, управление пользователями и выдача комплектов ключей для подключения из [клиента](./windows/client/README.md). | [0.9.24 Stable](https://github.com/domminnion/fagomson-fsrdp/releases/tag/server-manager-v0.9.24) |
 
 Стабильные установщики для **Windows x64** и их контрольные суммы SHA-256 доступны [на странице загрузки](https://fagomson.info/ru/projects/fsrdp/#windows).
-
-### Сборка из исходников
-
-- [Fagomson Secure RDP Client](./windows/client/README.md)
-- [Fagomson SSH Server Manager](./windows/server-manager/README.md)
 
 ## Видео
 
