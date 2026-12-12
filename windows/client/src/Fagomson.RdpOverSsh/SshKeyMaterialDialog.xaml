@@ -1,0 +1,19 @@
+<Window x:Class="Fagomson.RdpOverSsh.SshKeyMaterialDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новый SSH-ключ" Width="560" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" ShowInTaskbar="False" Background="White" FontSize="14">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Padding="20,15"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#0B376A"/><GradientStop Color="#2181BD" Offset="1"/></LinearGradientBrush></Border.Background><StackPanel><TextBlock x:Name="HeaderText" Text="Создание SSH-ключа" Foreground="White" FontFamily="Trebuchet MS" FontSize="21" FontWeight="Bold"/><TextBlock x:Name="SubtitleText" Text="Ключ будет сохранён в локальном хранилище FSRDP" Foreground="#C7E2F2" Margin="0,3,0,0"/></StackPanel></Border>
+    <StackPanel Grid.Row="1" Margin="22,20">
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition x:Name="AlgorithmRow" Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock Text="Название" VerticalAlignment="Center"/><TextBox x:Name="NameBox" Grid.Column="1"/>
+        <TextBlock Grid.Row="1" Text="Алгоритм" VerticalAlignment="Center"/><ComboBox x:Name="AlgorithmBox" Grid.Row="1" Grid.Column="1" SelectedIndex="0"><ComboBoxItem Content="Ed25519 — рекомендуется"/><ComboBoxItem Content="RSA 3072 — совместимость"/></ComboBox>
+        <TextBlock Grid.Row="2" Text="Парольная фраза" VerticalAlignment="Center"/><PasswordBox x:Name="PassphraseBox" Grid.Row="2" Grid.Column="1"/>
+      </Grid>
+      <Border Margin="0,13,0,0" Padding="11" Background="#FFF7E6" BorderBrush="#E7C878" BorderThickness="1" CornerRadius="8"><TextBlock x:Name="HintText" Foreground="#70531A" TextWrapping="Wrap" Text="Парольная фраза не сохраняется. Если оставить поле пустым, ключ сможет автоматически использоваться после восстановления сети."/></Border>
+    </StackPanel>
+    <Border Grid.Row="2" Padding="18,12" Background="#F5F8FB" BorderBrush="#D5E1EC" BorderThickness="0,1,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Отмена" IsCancel="True" Style="{StaticResource NeutralButton}"/><Button x:Name="AcceptButton" Content="Создать" Click="Accept_Click" IsDefault="True" Style="{StaticResource PrimaryButton}" MinWidth="115"/></StackPanel></Border>
+  </Grid>
+</Window>

@@ -1,0 +1,124 @@
+<Window x:Class="Fagomson.SshServer.Deploy.Windows.PackageEmailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="Assets/FagomsonServerDeploy-A.ico"
+        Width="740" Height="790" MinWidth="620" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="#EEF5F7" Foreground="#153B4B" FontFamily="Trebuchet MS" FontSize="13">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="9,6"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#153B4B"/>
+            <Setter Property="BorderBrush" Value="#BED5E1"/><Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="MinHeight" Value="36"/><Setter Property="Padding" Value="9,6"/>
+            <Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#153B4B"/>
+            <Setter Property="BorderBrush" Value="#BED5E1"/><Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/><Setter Property="Margin" Value="0,10,0,5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Action" TargetType="Button">
+            <Setter Property="Padding" Value="15,9"/><Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Background" Value="#F7FBFD"/><Setter Property="Foreground" Value="#153B4B"/>
+            <Setter Property="BorderBrush" Value="#BED5E1"/><Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Frame" CornerRadius="9" Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.45"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Opacity" Value="0.85"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Background="#15536F" Padding="24,19"><StackPanel>
+            <TextBlock x:Name="Heading" FontSize="24" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Subtitle" Margin="0,6,0,0" Foreground="#D9EDF4" TextWrapping="Wrap"/>
+        </StackPanel></Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="22,16">
+            <StackPanel x:Name="Form">
+                <Border Background="White" BorderBrush="#C7DBE4" BorderThickness="1" CornerRadius="11" Padding="16">
+                    <StackPanel>
+                        <TextBlock x:Name="RecipientLabel" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                        <TextBox x:Name="RecipientInput" MaxLength="320" TextChanged="Recipient_Changed"/>
+                        <TextBlock x:Name="ProviderWarning" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#A34C16" FontWeight="Bold" Margin="0,10,0,0"/>
+                        <TextBlock x:Name="PackageLabel" Style="{StaticResource Label}"/>
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <ComboBox x:Name="PackageSelector" DisplayMemberPath="Label" MinHeight="36" FontSize="11"
+                                      VerticalContentAlignment="Center" SelectionChanged="Package_Changed"/>
+                            <Button x:Name="RefreshPackagesButton" Grid.Column="1" Style="{StaticResource Action}"
+                                    Margin="10,0,0,0" Click="RefreshPackages_Click"/>
+                        </Grid>
+                        <TextBlock x:Name="PackageEmailHistoryText" TextWrapping="Wrap"
+                                   Foreground="#456576" Margin="0,7,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#EFF8F3" BorderBrush="#AFD9C4" BorderThickness="1" CornerRadius="11" Padding="16" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="EndpointHeading" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="EndpointSourceText" TextWrapping="Wrap" Foreground="#577687" Margin="0,7,0,0"/>
+                        <StackPanel x:Name="EndpointFields" IsEnabled="False">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock x:Name="EndpointHostLabel" Style="{StaticResource Label}"/>
+                                    <TextBox x:Name="EndpointHostInput" MaxLength="253" TextChanged="Endpoint_Changed"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock x:Name="EndpointPortLabel" Style="{StaticResource Label}"/>
+                                    <TextBox x:Name="EndpointPortInput" MaxLength="5" TextChanged="Endpoint_Changed"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button x:Name="ResetEndpointButton" Style="{StaticResource Action}" HorizontalAlignment="Left"
+                                    Margin="0,10,0,0" Click="ResetEndpoint_Click"/>
+                        </StackPanel>
+                        <TextBlock x:Name="EndpointHint" TextWrapping="Wrap" Foreground="#456576" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#FFF8E8" BorderBrush="#EAC985" BorderThickness="1" CornerRadius="11" Padding="16" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="ProtectionHeading" FontSize="16" FontWeight="Bold" Foreground="#86570E" TextWrapping="Wrap"/>
+                        <CheckBox x:Name="ProtectArchiveCheck" IsChecked="True" Margin="0,10,0,0"
+                                  Checked="Protection_Changed" Unchecked="Protection_Changed">
+                            <TextBlock x:Name="ProtectArchiveText" FontWeight="Bold" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <TextBlock x:Name="ProtectionHint" TextWrapping="Wrap" Foreground="#765E37" Margin="0,7,0,0"/>
+                        <StackPanel x:Name="ArchiveProtectionFields">
+                            <TextBlock x:Name="ArchiveRequirementsHint" TextWrapping="Wrap" Foreground="#86570E" Margin="0,10,0,0"/>
+                            <TextBlock x:Name="ArchivePasswordLabel" Style="{StaticResource Label}"/>
+                            <PasswordBox x:Name="ArchivePasswordInput" MaxLength="512"/>
+                            <TextBlock x:Name="ArchiveConfirmLabel" Style="{StaticResource Label}"/>
+                            <PasswordBox x:Name="ArchiveConfirmInput" MaxLength="512"/>
+                            <TextBlock x:Name="SeparateChannelHint" TextWrapping="Wrap" Foreground="#86570E" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="#C7DBE4" BorderThickness="1" CornerRadius="11" Padding="16" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="SmtpSummaryText" TextWrapping="Wrap" Foreground="#577687"/>
+                        <Button x:Name="ProgramSettingsButton" Style="{StaticResource Action}" HorizontalAlignment="Left"
+                                Margin="0,12,0,0" Click="ProgramSettings_Click"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Background="#E5F0F4" Padding="22,14" BorderBrush="#C7DBE4" BorderThickness="0,1,0,0">
+            <StackPanel>
+                <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="#456576" Margin="0,0,0,10"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton" Style="{StaticResource Action}" MinWidth="110" Click="Cancel_Click"/>
+                    <Button x:Name="SendButton" Style="{StaticResource Action}" Background="#0D8E69" Foreground="White"
+                            BorderBrush="#0D8E69" Margin="10,0,0,0" IsEnabled="False" Click="Send_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,33 @@
+<Window x:Class="Fagomson.RdpOverSsh.ProfileShortcutDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Создание ярлыков" Width="520" Height="500" MinHeight="500"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="#F4F8FA">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="88"/><RowDefinition Height="*"/><RowDefinition Height="68"/></Grid.RowDefinitions>
+    <Border Background="#17689E" Padding="24,17">
+      <StackPanel><TextBlock Text="Ярлыки профиля" Foreground="White" FontSize="21" FontWeight="Bold"/><TextBlock x:Name="ProfileNameText" Margin="0,5,0,0" Foreground="#DCEFF9" FontSize="13" TextTrimming="CharacterEllipsis"/></StackPanel>
+    </Border>
+    <StackPanel Grid.Row="1" Margin="24,20">
+      <TextBlock Text="Выберите, какие инструменты вынести на рабочий стол." Foreground="#294F63" TextWrapping="Wrap" Margin="0,0,0,14"/>
+      <CheckBox x:Name="RdpCheck" IsChecked="True" Checked="SelectionChanged" Unchecked="SelectionChanged" Margin="0,5" Padding="8">
+        <StackPanel><TextBlock Text="RDP" FontWeight="Bold" FontSize="15"/><TextBlock Text="Открыть удалённый рабочий стол этого профиля" Foreground="#607B89"/></StackPanel>
+      </CheckBox>
+      <CheckBox x:Name="TerminalCheck" Checked="SelectionChanged" Unchecked="SelectionChanged" Margin="0,5" Padding="8">
+        <StackPanel><TextBlock Text="Терминал" FontWeight="Bold" FontSize="15"/><TextBlock Text="Подключиться и открыть SSH-терминал" Foreground="#607B89"/></StackPanel>
+      </CheckBox>
+      <CheckBox x:Name="SftpCheck" Checked="SelectionChanged" Unchecked="SelectionChanged" Margin="0,5" Padding="8">
+        <StackPanel><TextBlock Text="SFTP" FontWeight="Bold" FontSize="15"/><TextBlock Text="Подключиться и открыть файловый менеджер" Foreground="#607B89"/></StackPanel>
+      </CheckBox>
+      <TextBlock x:Name="DirectModeNote" Margin="4,10,0,0" Foreground="#607B89" Text="Для профиля без SSH доступны только ярлыки RDP." Visibility="Collapsed"/>
+      <TextBlock x:Name="SshOnlyModeNote" Margin="4,10,0,0" Foreground="#607B89" Text="Для профиля без RDP доступны только ярлыки терминала и SFTP." Visibility="Collapsed"/>
+    </StackPanel>
+    <Border Grid.Row="2" Background="#EDF3F6" BorderBrush="#D3E1E8" BorderThickness="0,1,0,0" Padding="18,13">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Отмена" Width="105" Margin="4" IsCancel="True" Style="{StaticResource NeutralButton}"/>
+        <Button x:Name="CreateButton" Content="Создать" Width="115" Margin="4" Click="CreateButton_Click" Style="{StaticResource PrimaryButton}"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

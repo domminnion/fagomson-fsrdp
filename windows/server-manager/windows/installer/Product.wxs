@@ -1,0 +1,44 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Fagomson SSH Server Manager" Manufacturer="Fagomson" Version="$(var.Version)"
+           Language="1049" Scope="perMachine" InstallerVersion="500"
+           ProductCode="{040755B9-18DA-4238-8B71-B47E040B7C0D}"
+           UpgradeCode="{17BEABBB-B76C-4EE1-8BED-54F312F53FCE}">
+    <SummaryInformation Description="Fagomson SSH Server Manager $(var.DisplayVersion)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer Fagomson SSH Server Manager is installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="mszip" />
+    <Icon Id="ManagerIcon" SourceFile="$(var.Icons)\FagomsonServerDeploy-A.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ManagerIcon" />
+    <Feature Id="Manager" Title="Fagomson SSH Server Manager" Level="1">
+      <ComponentGroupRef Id="ManagerFiles" />
+    </Feature>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="FagomsonFolder" Name="Fagomson">
+        <Directory Id="INSTALLFOLDER" Name="SSH Server Manager" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+    <ComponentGroup Id="ManagerFiles" Directory="INSTALLFOLDER">
+      <Component Id="ManagerProgram" Guid="*" Bitness="always64">
+        <File Id="ManagerExe" Source="$(var.Payload)\Fagomson.SSH.Server.Manager.exe" KeyPath="yes">
+          <Shortcut Id="ManagerMenu" Directory="ProgramMenuFolder" Name="Fagomson SSH Server Manager"
+                    Advertise="no" WorkingDirectory="INSTALLFOLDER" />
+          <Shortcut Id="ManagerDesktop" Directory="DesktopFolder" Name="Fagomson SSH Server Manager"
+                    Advertise="no" WorkingDirectory="INSTALLFOLDER" />
+        </File>
+      </Component>
+      <Component Id="ManagerCli" Guid="*" Bitness="always64"><File Source="$(var.Payload)\Fagomson.SSH.Server.Manager.Cli.exe" /></Component>
+      <Component Id="ManagerShadow" Guid="*" Bitness="always64"><File Source="$(var.Payload)\Fagomson.SSH.Server.ShadowHost.exe" /></Component>
+      <Component Id="Guide" Guid="*"><File Source="$(var.Payload)\DOCUMENTATION.md" /></Component>
+      <Component Id="CliGuide" Guid="*"><File Source="$(var.Payload)\CLI.md" /></Component>
+      <Component Id="Readme" Guid="*"><File Source="$(var.Payload)\README.md" /></Component>
+      <Component Id="ReleaseNotes" Guid="*"><File Source="$(var.Payload)\RELEASE-NOTES.txt" /></Component>
+      <Component Id="Notices" Guid="*"><File Source="$(var.Payload)\THIRD-PARTY-NOTICES.txt" /></Component>
+      <Component Id="BuildInfo" Guid="*"><File Source="$(var.Payload)\BUILD-INFO.txt" /></Component>
+      <Component Id="InstallMarker" Guid="*" Bitness="always64">
+        <RegistryValue Root="HKLM" Key="Software\Fagomson\SSHServerManager\Installation" Name="Package"
+                       Value="Fagomson.WindowsManager.MSI" Type="string" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Package>
+</Wix>

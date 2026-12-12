@@ -1,0 +1,16 @@
+IP-Line Remote Desktop использует следующие компоненты с открытым исходным кодом:
+
+SSH.NET — MIT License
+https://github.com/sshnet/SSH.NET
+
+VtNetCore — MIT License
+Copyright (c) 2018 Darren R. Starr / Telenor Inpli AS
+https://github.com/darrenstarr/VtNetCore
+
+Newtonsoft.Json — MIT License
+https://github.com/JamesNK/Newtonsoft.Json
+
+SharpCompress — MIT License
+https://github.com/adamhathcock/sharpcompress
+
+Полные тексты лицензий доступны в соответствующих репозиториях проектов.

@@ -13,14 +13,14 @@
   <a href="./README.md">Русский</a>
 </p>
 
-FSRDP brings together a remote access client and an OpenSSH server manager. The client can open an RDP session through an SSH tunnel, run commands, and transfer files. Administrators can use the server manager to configure OpenSSH and issue SSH key bundles to users.
+FSRDP brings together the [Fagomson Secure RDP Client](./windows/client/README.en.md) for remote access and the [Fagomson SSH Server Manager](./windows/server-manager/README.en.md) for OpenSSH administration. The client can open an RDP session through an SSH tunnel, run commands, and transfer files. Administrators can use the server manager to configure OpenSSH and issue SSH key bundles to users.
 
 ## Windows
 
-| Component | What it does |
-| --- | --- |
-| **Fagomson Secure RDP Client** | Direct RDP and RDP over SSH, saved connection profiles, an SSH terminal, and an SFTP file manager. |
-| **Fagomson SSH Server Manager** | Configure OpenSSH, manage users, and issue SSH key bundles for FSRDP connections. |
+| Project page | What it does | Windows x64 release |
+| --- | --- | --- |
+| [**Fagomson Secure RDP Client**](./windows/client/README.en.md) | Direct RDP and RDP over SSH, saved connection profiles, an SSH terminal, and SFTP. | [0.27.17](https://github.com/domminnion/fagomson-fsrdp/releases/tag/client-v0.27.17) |
+| [**Fagomson SSH Server Manager**](./windows/server-manager/README.en.md) | Configure OpenSSH, manage users, and issue SSH key bundles for [client](./windows/client/README.en.md) connections. | [0.9.24 Stable](https://github.com/domminnion/fagomson-fsrdp/releases/tag/server-manager-v0.9.24) |
 
 Stable **Windows x64** installers and their SHA-256 checksums are available on the [download page](https://fagomson.info/en/projects/fsrdp/#windows).
 

@@ -1,0 +1,24 @@
+<Project Sdk="WixToolset.Sdk/7.0.0">
+  <Import Project="..\..\FSRDP.Version.props" />
+  <PropertyGroup>
+    <AcceptEula>wix7</AcceptEula>
+    <InstallerPlatform>x86</InstallerPlatform>
+    <Cultures>ru-RU</Cultures>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">$(Version)</ProductVersion>
+    <AppSourceDir Condition="'$(AppSourceDir)' == ''">$(MSBuildThisFileDirectory)..\..\src\Fagomson.RdpOverSsh.Cli\bin\Release\net462</AppSourceDir>
+    <AssetsDir Condition="'$(AssetsDir)' == ''">$(MSBuildThisFileDirectory)..\..\src\Fagomson.RdpOverSsh\Assets</AssetsDir>
+    <DocsDir Condition="'$(DocsDir)' == ''">$(MSBuildThisFileDirectory)..\..</DocsDir>
+    <OutputName>FSRDP-$(ProductVersion)</OutputName>
+    <MaintenanceCA>$(MSBuildProjectDirectory)\obj\$(Configuration)\ClientMaintenance.CA.dll</MaintenanceCA>
+    <DefineConstants>ProductVersion=$(ProductVersion);AppSourceDir=$(AppSourceDir);AssetsDir=$(AssetsDir);DocsDir=$(DocsDir);MaintenanceCA=$(MaintenanceCA)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="7.0.0" />
+  </ItemGroup>
+  <Target Name="BuildClientMaintenance" BeforeTargets="CoreCompile"
+          Inputs="$(MSBuildProjectDirectory)\CloseRunningClient.c;$(MSBuildProjectDirectory)\Build-CloseRunningClient.ps1;$(MSBuildProjectFullPath)"
+          Outputs="$(MaintenanceCA)">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\obj\$(Configuration)" />
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File &quot;$(MSBuildProjectDirectory)\Build-CloseRunningClient.ps1&quot; -OutputFile &quot;$(MaintenanceCA)&quot;" />
+  </Target>
+</Project>

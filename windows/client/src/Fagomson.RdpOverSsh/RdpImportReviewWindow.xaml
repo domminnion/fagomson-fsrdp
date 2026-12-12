@@ -1,0 +1,30 @@
+<Window x:Class="Fagomson.RdpOverSsh.RdpImportReviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Проверка RDP-профиля" Width="660" Height="585" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" ShowInTaskbar="False" Background="White" FontSize="14">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Padding="22,16">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#0B376A"/><GradientStop Color="#2181BD" Offset="1"/></LinearGradientBrush></Border.Background>
+      <StackPanel><TextBlock Text="Проверка импортированного RDP" Foreground="White" FontFamily="Trebuchet MS" FontSize="21" FontWeight="Bold"/><TextBlock Text="Перед добавлением проверьте адрес и учётную запись Windows" Foreground="#C7E2F2" Margin="0,3,0,0"/></StackPanel>
+    </Border>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="24,20">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="95"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="Название профиля" VerticalAlignment="Center"/><TextBox x:Name="ProfileNameBox" Grid.Column="1" Grid.ColumnSpan="2"/>
+          <TextBlock Grid.Row="1" Text="Адрес компьютера" VerticalAlignment="Center"/><TextBox x:Name="HostBox" Grid.Row="1" Grid.Column="1"/><TextBox x:Name="PortBox" Grid.Row="1" Grid.Column="2" ToolTip="Порт RDP"/>
+          <TextBlock Grid.Row="2" Text="Пользователь Windows" VerticalAlignment="Center"/><TextBox x:Name="UsernameBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"/>
+          <TextBlock Grid.Row="3" Text="Параметры" VerticalAlignment="Center"/><StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2"><CheckBox x:Name="FullScreenCheck" Content="Полный экран"/><CheckBox x:Name="ClipboardCheck" Content="Общий буфер обмена" Margin="0,7,0,0"/><CheckBox x:Name="MicrophoneCheck" Content="Передавать микрофон" Margin="0,7,0,0" ToolTip="Передавать микрофон этого компьютера в RDP-сеанс. Применяется при новом подключении; ограничения сервера сохраняются."/></StackPanel>
+        </Grid>
+        <Border Margin="0,18,0,0" Padding="14" Background="#FFF7E6" BorderBrush="#E7C878" BorderThickness="1" CornerRadius="9">
+          <StackPanel><TextBlock Text="Что требует внимания" FontWeight="Bold" Foreground="#765312"/><ItemsControl x:Name="NoticesList" Margin="0,7,0,0"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,3,0,0" Foreground="#654F24"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel>
+        </Border>
+        <TextBlock Margin="2,14,2,0" Foreground="#52677A" TextWrapping="Wrap" Text="FSRDP не импортирует сохранённый пароль Windows. Для локальной учётной записи имя без домена будет передано как .\пользователь, чтобы Windows не подставляла другую локальную учётную запись."/>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Padding="20,13" Background="#F5F8FB" BorderBrush="#D5E1EC" BorderThickness="0,1,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Отмена" IsCancel="True" Style="{StaticResource NeutralButton}"/><Button Content="Добавить профиль" IsDefault="True" Click="Accept_Click" Style="{StaticResource PrimaryButton}" MinWidth="150"/></StackPanel></Border>
+  </Grid>
+</Window>

@@ -1,0 +1,173 @@
+<Window x:Class="Fagomson.RdpOverSsh.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки FSRDP" Width="640" MinHeight="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="White" FontSize="15">
+  <Grid Background="White">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Padding="20,15">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+          <GradientStop Color="#0B376A" Offset="0"/>
+          <GradientStop Color="#1164A8" Offset="0.68"/>
+          <GradientStop Color="#2B86C5" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.Background>
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Width="38" Height="38" CornerRadius="19" Background="#347FBD"
+                BorderBrush="#66FFFFFF" BorderThickness="1" HorizontalAlignment="Left">
+          <TextBlock Text="⚙" Foreground="White" FontFamily="Segoe UI Symbol" FontSize="21"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="Настройки FSRDP" Foreground="White" FontFamily="Trebuchet MS"
+                     FontSize="21" FontWeight="Bold"/>
+          <TextBlock Text="Поведение подключений и рабочих сессий" Foreground="#C7E2F2"
+                     FontSize="12" Margin="0,2,0,0"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer x:Name="SettingsContentScroll" Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,22,24,24">
+      <TextBlock Text="ЯЗЫК ИНТЕРФЕЙСА" Foreground="#52677A" FontSize="12" FontWeight="Bold"/>
+      <Grid Margin="0,8,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,18,0">
+          <TextBlock Text="Язык приложения" Foreground="#174D70" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock Text="Изменение применяется ко всем новым и уже открытым окнам после сохранения."
+                     Foreground="#667A8C" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Grid Grid.Column="1" VerticalAlignment="Center">
+          <Button x:Name="LanguageSelectorButton" Height="42" Padding="14,0"
+                  Style="{StaticResource NeutralButton}" Click="LanguageSelectorButton_Click">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock x:Name="LanguageSelectionText" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="▾" Foreground="#52677A" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </Grid>
+          </Button>
+          <Popup x:Name="LanguagePopup" PlacementTarget="{Binding ElementName=LanguageSelectorButton}"
+                 Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Width="220" Margin="0,5,0,0" Padding="7" Background="White" BorderBrush="#AFC8D9"
+                    BorderThickness="1" CornerRadius="10">
+              <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.22"/></Border.Effect>
+              <StackPanel>
+                <Border x:Name="RussianLanguageOption" Padding="11,9" CornerRadius="7" Cursor="Hand"
+                        BorderThickness="1" MouseLeftButtonDown="RussianLanguageOption_Click">
+                  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <RadioButton x:Name="RussianLanguageRadio" GroupName="UiLanguage" IsHitTestVisible="False" Focusable="False" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="Русский" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </Grid>
+                </Border>
+                <Border x:Name="EnglishLanguageOption" Padding="11,9" CornerRadius="7" Cursor="Hand"
+                        BorderThickness="1" Margin="0,4,0,0" MouseLeftButtonDown="EnglishLanguageOption_Click">
+                  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <RadioButton x:Name="EnglishLanguageRadio" GroupName="UiLanguage" IsHitTestVisible="False" Focusable="False" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="English" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+          </Popup>
+        </Grid>
+      </Grid>
+      <Border Height="1" Background="#D5E1EC" Margin="0,18,0,18"/>
+
+      <TextBlock Text="РЕЖИМ ПОДКЛЮЧЕНИЙ" Foreground="#52677A" FontSize="12" FontWeight="Bold"/>
+      <TextBlock Text="Определяет, сколько удалённых подключений FSRDP может поддерживать одновременно."
+                 Foreground="#52677A" TextWrapping="Wrap" Margin="0,6,0,16"/>
+
+      <Border x:Name="SingleModeCard" Background="#E8F3FC" BorderBrush="#6EA8CF" BorderThickness="1" CornerRadius="11" Padding="16"
+              Cursor="Hand" MouseLeftButtonDown="SingleModeCard_Click">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <RadioButton x:Name="SingleSessionRadio" GroupName="SessionMode" IsChecked="True" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="1" Margin="12,0,12,0">
+            <TextBlock Text="Одна активная сессия" Foreground="#174D70" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Text="Новое подключение заменяет предыдущее."
+                       Foreground="#52677A" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          </StackPanel>
+          <Border x:Name="SingleModeBadge" Grid.Column="2" Background="#16604C" BorderBrush="#3B876D" BorderThickness="1"
+                  CornerRadius="11" Padding="10,4" VerticalAlignment="Center">
+            <TextBlock x:Name="SingleModeStatus" Text="ВЫБРАН" Foreground="White" FontSize="11" FontWeight="Bold"/>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border x:Name="ParallelModeCard" Margin="0,12,0,0" Background="#F4F7F9" BorderBrush="#BFD2E1" BorderThickness="1"
+              CornerRadius="11" Padding="16" Cursor="Hand" MouseLeftButtonDown="ParallelModeCard_Click">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <RadioButton x:Name="ParallelSessionsRadio" GroupName="SessionMode" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="1" Margin="12,0,12,0">
+            <TextBlock Text="Параллельные сессии" Foreground="#304356" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Text="Несколько независимых профилей под управлением менеджера подключений."
+                       Foreground="#667A8C" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          </StackPanel>
+          <Border x:Name="ParallelModeBadge" Grid.Column="2" Background="#E2F0FA" BorderBrush="#9CC4DF" BorderThickness="1"
+                  CornerRadius="11" Padding="10,4" VerticalAlignment="Center">
+            <TextBlock x:Name="ParallelModeStatus" Text="ДОСТУПЕН" Foreground="#185983" FontSize="11" FontWeight="Bold"/>
+          </Border>
+        </Grid>
+      </Border>
+
+      <TextBlock x:Name="SessionModeApplyHint" Text="Изменение режима применяется после сохранения."
+                 Foreground="#667A8C" FontSize="12" TextWrapping="Wrap" Margin="4,10,4,0"/>
+
+      <Border Margin="0,18,0,0" Background="#E8F3FC" BorderBrush="#B7D3E8" BorderThickness="1"
+              CornerRadius="9" Padding="13">
+        <TextBlock Foreground="#185983" TextWrapping="Wrap"
+                                Text="В параллельном режиме каждый профиль получает независимые SSH-туннель, RDP и окна инструментов. Управление выполняется кнопкой «Диспетчер подключений» в верхней панели."/>
+      </Border>
+
+      <CheckBox x:Name="AutoReconnectCheck" Margin="4,18,4,0" FontWeight="SemiBold"
+                Content="Восстанавливать SSH-подключения после сна или возврата сети"
+                ToolTip="FSRDP проверит туннель и пересоздаст только потерянные подключения. Открытые терминалы и SFTP при этом закрываются."/>
+
+      <Button x:Name="ToolbarBehaviorButton" Content="Поведение верхней панели…" Click="ToolbarBehavior_Click" Style="{StaticResource NeutralButton}"
+              Margin="0,18,0,0" HorizontalAlignment="Left" ToolTip="Задержки, область у верхнего края и вызов кликами в полном экране"/>
+
+      <Border Margin="0,18,0,0" Background="#F4F7F9" BorderBrush="#BFD2E1" BorderThickness="1" CornerRadius="11" Padding="15">
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel Margin="0,0,16,0"><TextBlock Text="ХРАНИЛИЩЕ SSH-КЛЮЧЕЙ" Foreground="#174D70" FontWeight="Bold"/><TextBlock Text="Создание, импорт, просмотр и известные установки. Профиль и подключение не требуются." Foreground="#52677A" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel>
+          <Button Grid.Column="1" Content="Открыть хранилище…" Click="SshKeys_Click" Style="{StaticResource NeutralButton}" MinWidth="155" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+
+      <Border Margin="0,18,0,0" Background="#F4F7F9" BorderBrush="#BFD2E1"
+              BorderThickness="1" CornerRadius="11" Padding="15">
+        <StackPanel>
+          <TextBlock x:Name="DiagnosticsTitle" Text="ДИАГНОСТИКА"
+                     Foreground="#174D70" FontWeight="Bold"/>
+          <CheckBox x:Name="DiagnosticLoggingCheck" Margin="0,10,0,0"
+                    FontWeight="SemiBold" Content="Включить подробное логирование в файл"
+                    AutomationProperties.AutomationId="DiagnosticLoggingEnabled"
+                    ToolTip="Не влияет на обычный журнал подключений в окне."/>
+          <TextBlock x:Name="DiagnosticsDescription" Margin="0,7,0,0" FontSize="12"
+                     Foreground="#52677A" TextWrapping="Wrap"
+                     Text="Для поиска ошибок. Может замедлять работу; в обычном режиме оставьте выключенным. Применяется после сохранения без перезапуска."/>
+          <TextBlock x:Name="DiagnosticsPrivacy" Margin="0,6,0,0" FontSize="12"
+                     Foreground="#667A8C" TextWrapping="Wrap"
+                     Text="Пароли и закрытые ключи намеренно не записываются. Журнал может содержать адреса серверов и пути."/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2" Padding="20,13" Background="#F5F8FB" BorderBrush="#D5E1EC" BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Отмена" Click="Cancel_Click" Style="{StaticResource NeutralButton}"/>
+        <Button Content="Сохранить" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

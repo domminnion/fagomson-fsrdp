@@ -1,0 +1,199 @@
+<Window x:Class="Fagomson.RdpOverSsh.SftpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FSRDP — файлы SFTP"
+        Height="700" Width="1140" MinHeight="520" MinWidth="840"
+        WindowStartupLocation="CenterOwner" Background="#EEF4F9">
+  <Window.Resources>
+    <DataTemplate x:Key="FileNameTemplate">
+      <StackPanel Orientation="Horizontal">
+        <Grid Width="19" Height="17" Margin="0,0,5,0">
+          <Path x:Name="Icon" Data="M3,1 L11,1 L15,5 L15,16 L3,16 Z M11,1 L11,5 L15,5"
+                Fill="#FFFFFF" Stroke="#7A8790" StrokeThickness="1"/>
+        </Grid>
+        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+      </StackPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsDirectory}" Value="True">
+          <Setter TargetName="Icon" Property="Data" Value="M1,4 L6,4 L8,6 L17,6 L17,16 L1,16 Z"/>
+          <Setter TargetName="Icon" Property="Fill" Value="#F5C84C"/>
+          <Setter TargetName="Icon" Property="Stroke" Value="#C28B18"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+    <Style x:Key="FileRow" TargetType="ListViewItem">
+      <Setter Property="Padding" Value="3,2"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Style.Triggers>
+        <Trigger Property="IsSelected" Value="True">
+          <Setter Property="Background" Value="#CDE7F8"/>
+          <Setter Property="Foreground" Value="#153D59"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+
+  <Grid Background="#EEF4F9">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="72"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="72"/>
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+          <GradientStop Color="#0B376A" Offset="0"/>
+          <GradientStop Color="#1164A8" Offset="0.68"/>
+          <GradientStop Color="#2B86C5" Offset="1"/>
+        </LinearGradientBrush>
+      </Border.Background>
+      <Grid Margin="20,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Border Width="58" Height="38" CornerRadius="10" Background="#25FFFFFF"
+                BorderBrush="#70FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+          <TextBlock Text="SFTP" Foreground="White" FontFamily="Trebuchet MS" FontSize="17"
+                     FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="Файлы SFTP" Foreground="White" FontFamily="Trebuchet MS"
+                     FontSize="21" FontWeight="Bold"/>
+          <TextBlock x:Name="ConnectionText" Text="Защищённое соединение"
+                     Foreground="#C7E2F2" FontSize="12" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Border Grid.Column="2" Padding="13,7" CornerRadius="14" Background="#243B6680"
+                BorderBrush="#55FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+          <TextBlock x:Name="ConnectionBadge" Text="SSH-соединение защищено" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Border x:Name="ConnectionBanner" Grid.Row="1" Visibility="Collapsed" Background="#FFF3D9" Padding="12">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="ReopenSftpButton" Content="Открыть заново" Click="ReopenSftp_Click"/>
+          <Button Content="Закрыть вкладку" Click="CloseSftp_Click"/>
+        </StackPanel>
+        <TextBlock Text="SFTP-соединение закрыто. Передача файлов недоступна." TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#784A17"/>
+      </DockPanel>
+    </Border>
+
+    <Grid x:Name="FilePanels" Grid.Row="2" Margin="12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="320"/>
+        <ColumnDefinition Width="8"/>
+        <ColumnDefinition Width="*" MinWidth="320"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Background="White" BorderBrush="#BDD3E5" BorderThickness="1" CornerRadius="11" ClipToBounds="True">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition Height="44"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <Border Background="#E7F2FA" BorderBrush="#C7DCEB" BorderThickness="0,0,0,1">
+            <Grid Margin="12,0,7,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Этот компьютер" FontWeight="Bold" Foreground="#185983" VerticalAlignment="Center"/>
+              <TextBox x:Name="LocalFilterBox" Grid.Column="1" Height="32" MinHeight="32" Padding="7,3"
+                       VerticalAlignment="Center" TextChanged="Filter_TextChanged" ToolTip="Фильтр файлов на компьютере"/>
+            </Grid>
+          </Border>
+          <DockPanel Grid.Row="1" Margin="5,3">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+              <Button Content="↑" Style="{StaticResource IconButton}" ToolTip="На уровень выше" Click="LocalUp_Click"/>
+              <Button Content="⌂" Style="{StaticResource IconButton}" ToolTip="Домашняя папка" Click="LocalHome_Click"/>
+              <Button Content="↻" Style="{StaticResource IconButton}" ToolTip="Обновить обе панели" Click="Refresh_Click"/>
+            </StackPanel>
+            <TextBox x:Name="LocalPathBox" Height="32" MinHeight="32" Margin="5,2" Padding="6,3" KeyDown="PathBox_KeyDown"/>
+          </DockPanel>
+          <ListView x:Name="LocalList" Grid.Row="2" Margin="4" MouseDoubleClick="LocalList_DoubleClick"
+                    PreviewMouseLeftButtonDown="TransferList_MouseDown" PreviewMouseMove="LocalList_MouseMove" AllowDrop="True" DragOver="TransferList_DragOver"
+                    Drop="LocalList_Drop" ItemContainerStyle="{StaticResource FileRow}">
+            <ListView.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Загрузить на сервер" Click="Upload_Click"/>
+                <Separator/>
+                <MenuItem Header="Переименовать…" Click="LocalRename_Click"/>
+                <MenuItem Header="Удалить" Click="LocalDelete_Click"/>
+              </ContextMenu>
+            </ListView.ContextMenu>
+            <ListView.View>
+              <GridView>
+                <GridViewColumn Header="Имя" CellTemplate="{StaticResource FileNameTemplate}" Width="220"/>
+                <GridViewColumn Header="Размер" DisplayMemberBinding="{Binding SizeText}" Width="75"/>
+                <GridViewColumn Header="Тип" DisplayMemberBinding="{Binding TypeText}" Width="80"/>
+                <GridViewColumn Header="Изменён" DisplayMemberBinding="{Binding ModifiedText}" Width="115"/>
+              </GridView>
+            </ListView.View>
+          </ListView>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="#C8D8E5" ResizeDirection="Columns"/>
+
+      <Border Grid.Column="2" Background="White" BorderBrush="#BDD3E5" BorderThickness="1" CornerRadius="11" ClipToBounds="True">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition Height="44"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <Border Background="#E7F2FA" BorderBrush="#C7DCEB" BorderThickness="0,0,0,1">
+            <Grid Margin="12,0,7,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
+              <TextBlock Text="Удалённый сервер" FontWeight="Bold" Foreground="#185983" VerticalAlignment="Center"/>
+              <TextBox x:Name="RemoteFilterBox" Grid.Column="1" Height="32" MinHeight="32" Padding="7,3"
+                       VerticalAlignment="Center" TextChanged="Filter_TextChanged" ToolTip="Фильтр файлов на сервере"/>
+            </Grid>
+          </Border>
+          <DockPanel Grid.Row="1" Margin="5,3">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+              <Button Content="↑" Style="{StaticResource IconButton}" ToolTip="На уровень выше" Click="RemoteUp_Click"/>
+              <Button Content="⌂" Style="{StaticResource IconButton}" ToolTip="Домашняя папка" Click="RemoteHome_Click"/>
+              <Button Content="↻" Style="{StaticResource IconButton}" ToolTip="Обновить обе панели" Click="Refresh_Click"/>
+            </StackPanel>
+            <TextBox x:Name="RemotePathBox" Text="." Height="32" MinHeight="32" Margin="5,2" Padding="6,3" KeyDown="PathBox_KeyDown"/>
+          </DockPanel>
+          <ListView x:Name="RemoteList" Grid.Row="2" Margin="4" MouseDoubleClick="RemoteList_DoubleClick"
+                    PreviewMouseLeftButtonDown="TransferList_MouseDown" PreviewMouseMove="RemoteList_MouseMove" AllowDrop="True" DragOver="TransferList_DragOver"
+                    Drop="RemoteList_Drop" ItemContainerStyle="{StaticResource FileRow}">
+            <ListView.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Скачать на компьютер" Click="Download_Click"/>
+                <Separator/>
+                <MenuItem Header="Создать папку…" Click="RemoteCreateFolder_Click"/>
+                <MenuItem Header="Переименовать…" Click="RemoteRename_Click"/>
+                <MenuItem Header="Удалить" Click="RemoteDelete_Click"/>
+              </ContextMenu>
+            </ListView.ContextMenu>
+            <ListView.View>
+              <GridView>
+                <GridViewColumn Header="Имя" CellTemplate="{StaticResource FileNameTemplate}" Width="195"/>
+                <GridViewColumn Header="Размер" DisplayMemberBinding="{Binding SizeText}" Width="70"/>
+                <GridViewColumn Header="Тип" DisplayMemberBinding="{Binding TypeText}" Width="75"/>
+                <GridViewColumn Header="Изменён" DisplayMemberBinding="{Binding ModifiedText}" Width="105"/>
+                <GridViewColumn Header="Права" DisplayMemberBinding="{Binding Permissions}" Width="70"/>
+              </GridView>
+            </ListView.View>
+          </ListView>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="3" Background="#F5F8FB" BorderBrush="#C7D8E8" BorderThickness="0,1,0,0">
+      <Grid Margin="14,7">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock x:Name="StatusText" Text="Можно перетаскивать файлы и папки между панелями"
+                   Foreground="#52677A" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        <StackPanel x:Name="TransferActions" Grid.Column="1" Orientation="Horizontal">
+          <Button Content="На сервер →" Click="Upload_Click" Style="{StaticResource SftpButton}"
+                  ToolTip="Загрузить выбранный файл или папку на сервер"/>
+          <Button Content="← На компьютер" Click="Download_Click" Style="{StaticResource SoftButton}"
+                  ToolTip="Скачать выбранный файл или папку на компьютер"/>
+        </StackPanel>
+        <ProgressBar x:Name="TransferProgress" Grid.Row="1" Grid.ColumnSpan="2" Height="7" Margin="0,6,0,0"
+                     Minimum="0" Maximum="100" Value="0" Foreground="#2185C5"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
